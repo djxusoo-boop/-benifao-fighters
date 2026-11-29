@@ -2177,7 +2177,9 @@ window.addEventListener("pointermove", (event) => {
 window.addEventListener("pointerup", finishPointer);
 window.addEventListener("pointercancel", finishPointer);
 window.addEventListener("blur", releaseInputs);
-document.addEventListener("visibilitychange", () => { if (document.hidden) releaseInputs(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) setPaused(true);
+});
 // Mobile Safari can start text selection after a long press. Prison Slug has
 // no editable text, so while it is open that gesture is always a control hold.
 document.addEventListener("selectstart", (event) => {

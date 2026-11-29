@@ -176,7 +176,7 @@ const STAGES = [
 
 const GAME_TITLE = "HARDCORE FIGHTERS";
 const GAME_EDITION = "WEB · ARCADE EDITION";
-const GAME_VERSION = "V2.35.28";
+const GAME_VERSION = "V2.35.29";
 
 const ROUND_SECONDS = 99;
 const SUPER_MAX = 100;
@@ -748,6 +748,7 @@ function Home() {
   const [ultimateCharge, setUltimateCharge] = useState(50);
   const [finalFlash, setFinalFlash] = useState(0);
   const [bossPhase, setBossPhase] = useState(1);
+  const [practiceStance, setPracticeStance] = useState<"idle" | "block" | "crouch">("idle");
   const [paused, setPaused] = useState(false);
   const [resumeCountdown, setResumeCountdown] = useState(0);
   const [gamepadCount, setGamepadCount] = useState(0);
@@ -830,7 +831,7 @@ function Home() {
   const handledEndRef = useRef(false);
   const introTimerRef = useRef<number | null>(null);
   const pausedRef = useRef(false);
-  const resumeSequenceRef = useRef(false);
+  const resumeSequenceRef = useRef<symbol | null>(null);
   const transientTimersRef = useRef<Set<number>>(new Set());
   const hitCampaignBossRef = useRef<(ultimate?: boolean) => void>(() => undefined);
   const dodgeCampaignBossRef = useRef<() => void>(() => undefined);
@@ -1108,7 +1109,7 @@ function Home() {
     gameRef.current = game;
   }, [game]);
 
-  useEffect(() => { pausedRef.current = paused; }, [paused]);
+  useLayoutEffect(() => { pausedRef.current = paused; }, [paused]);
   useEffect(() => { immuneUntilRef.current = immuneUntil; }, [immuneUntil]);
 
   useEffect(() => {
@@ -1258,13 +1259,14 @@ function Home() {
 
   const resumeGame = useCallback(() => {
     if (!pausedRef.current || resumeSequenceRef.current) return;
-    resumeSequenceRef.current = true;
-    keysRef.current.clear();
+    const sequence = Symbol();
+    resumeSequenceRef.current = sequence;
     setResumeCountdown(3);
-    later(() => setResumeCountdown(2), 650, true);
-    later(() => setResumeCountdown(1), 1300, true);
+    later(() => { if (resumeSequenceRef.current === sequence) setResumeCountdown(2); }, 650, true);
+    later(() => { if (resumeSequenceRef.current === sequence) setResumeCountdown(1); }, 1300, true);
     later(() => {
-      resumeSequenceRef.current = false;
+      if (resumeSequenceRef.current !== sequence) return;
+      resumeSequenceRef.current = null;
       setResumeCountdown(0);
       if (!document.hidden) setPaused(false);
     }, 1950, true);
@@ -1302,18 +1304,6 @@ function Home() {
     }, 7000);
     return () => window.clearTimeout(rotation);
   }, [game.phase, stageIndex]);
-
-  useEffect(() => {
-    const pauseWhenHidden = () => {
-      if (document.hidden && (gameRef.current.phase === "fight" || gameRef.current.phase === "intro")) {
-        resumeSequenceRef.current = false;
-        setResumeCountdown(0);
-        setPaused(true);
-      }
-    };
-    document.addEventListener("visibilitychange", pauseWhenHidden);
-    return () => document.removeEventListener("visibilitychange", pauseWhenHidden);
-  }, []);
 
   useEffect(() => {
     const hydration = window.setTimeout(() => {
@@ -2265,6 +2255,48 @@ function Home() {
     });
   }, [battleMode]);
 
+  const releaseFightControls = useCallback(() => {
+    keysRef.current.clear();
+    queuedAttackRef.current = { player: null, cpu: null };
+    takeoffInputRef.current = { player: null, cpu: null };
+    Object.values(stickTrackingRef.current).forEach((stop) => stop());
+    Object.values(guardTrackingRef.current).forEach((stop) => stop());
+    stickTrackingRef.current = {};
+    guardTrackingRef.current = {};
+    joystickDirectionRef.current = { player: 0, cpu: 0 };
+    joystickJumpLatchedRef.current = { player: false, cpu: false };
+    joystickCrouchRef.current = { player: false, cpu: false };
+    setJoystickVector({ player: { x: 0, y: 0 }, cpu: { x: 0, y: 0 } });
+    movementVelocityRef.current = { player: 0, cpu: 0 };
+    movementHeldRef.current = { player: 0, cpu: 0 };
+    directionTapRef.current = { player: { direction: 0, at: 0 }, cpu: { direction: 0, at: 0 } };
+    setGuard(false);
+    setCrouch(false);
+    setCpuGuard(false);
+    setCpuCrouch(false);
+  }, [setCpuCrouch, setCpuGuard, setCrouch, setGuard]);
+
+  const pauseFight = useCallback(() => {
+    resumeSequenceRef.current = null;
+    setResumeCountdown(0);
+    pausedRef.current = true;
+    releaseFightControls();
+    setPaused(true);
+  }, [releaseFightControls]);
+
+  useEffect(() => {
+    const onHidden = () => {
+      const phase = gameRef.current.phase;
+      if (document.hidden && (phase === "fight" || phase === "intro")) pauseFight();
+    };
+    window.addEventListener("blur", releaseFightControls);
+    document.addEventListener("visibilitychange", onHidden);
+    return () => {
+      window.removeEventListener("blur", releaseFightControls);
+      document.removeEventListener("visibilitychange", onHidden);
+    };
+  }, [pauseFight, releaseFightControls]);
+
   const launchFightRound = useCallback((number: number) => {
     if (!fightReady) return;
     clearTransientTimers();
@@ -2298,7 +2330,7 @@ function Home() {
     handledEndRef.current = false;
     setMovementGear({ player: "still", cpu: "still" });
     setFightCall(null);
-    resumeSequenceRef.current = false;
+    resumeSequenceRef.current = null;
     setResumeCountdown(0);
     setPaused(false);
     setPlayerWalkIntent("neutral");
@@ -2411,7 +2443,7 @@ function Home() {
   }, [onlineStartPending, fightReady, battleMode, startRound]);
 
   const receiveOnlineInput = useCallback((action: OnlineInput, down: boolean) => {
-    if (onlineRoleRef.current !== "host") return;
+    if (onlineRoleRef.current !== "host" || (down && pausedRef.current)) return;
     const phase = gameRef.current.phase;
     if (phase !== "fight") {
       const key = phase === "coop"
@@ -2436,8 +2468,8 @@ function Home() {
   const disconnectOnline = useCallback(() => {
     keysRef.current.delete("touch-cpu-left"); keysRef.current.delete("touch-cpu-right");
     setCpuGuard(false); setCpuCrouch(false);
-    if (onlineRoleRef.current === "host" && gameRef.current.phase === "fight") setPaused(true);
-  }, [setCpuGuard, setCpuCrouch]);
+    if (onlineRoleRef.current === "host" && gameRef.current.phase === "fight") pauseFight();
+  }, [pauseFight, setCpuGuard, setCpuCrouch]);
 
   const startTraining = useCallback(() => {
     recordActivity("mode_start", { mode: "training", fighter: selected });
@@ -2629,38 +2661,44 @@ function Home() {
       }
       if (lobbyEditorOpen || editorPinOpen || diagnosticsOpen || writing || event.target instanceof HTMLElement && event.target.closest("input, textarea, select, [contenteditable=true]")) return;
       if (gameRef.current.phase === "orbs" || gameRef.current.phase === "platform" || gameRef.current.phase === "coop" || gameRef.current.phase === "prison-slug") return;
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
       const key = event.key.toLowerCase();
+      const phase = gameRef.current.phase;
+      const nativeControl = event.target instanceof HTMLElement && event.target.closest("button, a");
+      if ((key === "enter" || key === " ") && nativeControl) return;
+      if (phase === "select") {
+        if (!event.repeat && !event.defaultPrevented && (key === "enter" || key === " ")) {
+          event.preventDefault();
+          startRound();
+        }
+        return;
+      }
+      if (phase !== "fight" && phase !== "intro" && phase !== "campaign-final") return;
       if (["arrowleft", "arrowright", "arrowup", "arrowdown", " ", "a", "c", "d", "w", "s", "h", "j", "k", "l", "i", "o", "1", "2", "3", "4", "enter", "escape", "p"].includes(key)) {
         event.preventDefault();
       }
-      keysRef.current.add(key);
-      if (event.repeat) return;
-      if (gameRef.current.phase === "campaign-final") {
+      if (phase === "campaign-final") {
+        if (event.repeat) return;
         if (key === "escape") resetToSelectRef.current();
         else if (key === "s" || key === "c" || key === "arrowdown" || key === "w" || key === "arrowup") dodgeCampaignBossRef.current();
         else if (key === "h" || key === "j" || key === "k" || key === "l" || key === " ") hitCampaignBossRef.current(key === "k" || key === "l" || key === " ");
         return;
       }
-      if ((key === "p" || key === "escape") && gameRef.current.phase === "fight") {
-        keysRef.current.clear();
+      if (!event.repeat && (key === "p" || key === "escape")) {
         if (pausedRef.current) resumeGame();
-        else {
-          resumeSequenceRef.current = false;
-          setResumeCountdown(0);
-          setPaused(true);
-        }
+        else pauseFight();
         return;
       }
-      if (key === "enter" && pausedRef.current) {
-        resumeGame();
+      if (pausedRef.current) {
+        if (!event.repeat && key === "enter") resumeGame();
         return;
       }
-      if (gameRef.current.phase === "fight") {
-        if (key === "a") directionalPress("player", -1);
-        if (key === "d") directionalPress("player", 1);
-        if (key === "arrowleft") directionalPress(battleMode === "local" ? "cpu" : "player", -1);
-        if (key === "arrowright") directionalPress(battleMode === "local" ? "cpu" : "player", 1);
-      }
+      if (phase !== "fight" || event.repeat) return;
+      keysRef.current.add(key);
+      if (key === "a") directionalPress("player", -1);
+      if (key === "d") directionalPress("player", 1);
+      if (key === "arrowleft") directionalPress(battleMode === "local" ? "cpu" : "player", -1);
+      if (key === "arrowright") directionalPress(battleMode === "local" ? "cpu" : "player", 1);
       if (key === "j") performAttack("player", 0, "punch");
       if (key === "h") performAttack("player", 0, "kick");
       if (key === "k") performAttack("player", 1);
@@ -2677,7 +2715,6 @@ function Home() {
       if (key === "w" || (battleMode === "cpu" && key === "arrowup")) jump("player");
       if (key === "s") setGuard(true);
       if (key === "c" || (battleMode === "cpu" && key === "arrowdown")) setCrouch(true);
-      if ((key === "enter" || key === " ") && gameRef.current.phase === "select" && !(event.target instanceof HTMLElement && event.target.closest("button, input, select, textarea, a"))) startRound();
     };
     const onKeyUp = (event: KeyboardEvent) => {
       if (onlineRoleRef.current === "guest") return;
@@ -2697,7 +2734,7 @@ function Home() {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
     };
-  }, [advancedEditorOpen, battleMode, diagnosticsOpen, directionalPress, editorPinOpen, editTarget, jump, lobbyEditorOpen, performAttack, resumeGame, setCpuCrouch, setCpuGuard, setCrouch, setGuard, startRound]);
+  }, [advancedEditorOpen, battleMode, diagnosticsOpen, directionalPress, editorPinOpen, editTarget, jump, lobbyEditorOpen, pauseFight, performAttack, resumeGame, setCpuCrouch, setCpuGuard, setCrouch, setGuard, startRound]);
 
   useEffect(() => {
     let frame = 0;
@@ -2798,7 +2835,13 @@ function Home() {
         return crouchHeldRef.current[side] ? "crouch" : action;
       };
       const playerStance = heldStance("player", snapshot.playerAction, snapshot.playerAirborne);
-      const cpuStance = battleMode === "local" ? heldStance("cpu", snapshot.cpuAction, snapshot.cpuAirborne) : snapshot.cpuAction;
+      let cpuStance = snapshot.cpuAction;
+      if (trainingMode && !snapshot.cpuAirborne && ["idle", "block", "crouch", "walk"].includes(cpuStance)) {
+        // The dummy returns to the chosen stance after hitstun or a knockdown.
+        cpuStance = practiceStance;
+      } else if (battleMode === "local") {
+        cpuStance = heldStance("cpu", cpuStance, snapshot.cpuAirborne);
+      }
       if (playerStance !== snapshot.playerAction || cpuStance !== snapshot.cpuAction) {
         next = { ...next, playerAction: playerStance, cpuAction: cpuStance };
       }
@@ -2879,7 +2922,7 @@ function Home() {
     };
     frame = window.requestAnimationFrame(updateMovement);
     return () => window.cancelAnimationFrame(frame);
-  }, [battleMode, fighterMaxX, fighterMinX, minimumCombatGap, opponent, selected]);
+  }, [battleMode, fighterMaxX, fighterMinX, minimumCombatGap, opponent, practiceStance, selected, trainingMode]);
 
   useEffect(() => {
     const ai = window.setInterval(() => {
@@ -3261,37 +3304,6 @@ function Home() {
     audioRef.current = null;
   }, [clearTransientTimers]);
 
-  useEffect(() => {
-    const releaseTouchControls = () => {
-      keysRef.current.clear();
-      queuedAttackRef.current = { player: null, cpu: null };
-      takeoffInputRef.current = { player: null, cpu: null };
-      Object.values(stickTrackingRef.current).forEach((stop) => stop());
-      Object.values(guardTrackingRef.current).forEach((stop) => stop());
-      stickTrackingRef.current = {};
-      guardTrackingRef.current = {};
-      joystickDirectionRef.current = { player: 0, cpu: 0 };
-      joystickJumpLatchedRef.current = { player: false, cpu: false };
-      joystickCrouchRef.current = { player: false, cpu: false };
-      setJoystickVector({ player: { x: 0, y: 0 }, cpu: { x: 0, y: 0 } });
-      movementVelocityRef.current = { player: 0, cpu: 0 };
-      movementHeldRef.current = { player: 0, cpu: 0 };
-      setGuard(false);
-      setCrouch(false);
-      setCpuGuard(false);
-      setCpuCrouch(false);
-    };
-    const releaseWhenHidden = () => {
-      if (document.hidden) releaseTouchControls();
-    };
-    window.addEventListener("blur", releaseTouchControls);
-    document.addEventListener("visibilitychange", releaseWhenHidden);
-    return () => {
-      window.removeEventListener("blur", releaseTouchControls);
-      document.removeEventListener("visibilitychange", releaseWhenHidden);
-    };
-  }, [setCpuCrouch, setCpuGuard, setCrouch, setGuard]);
-
   const facing = useMemo(() => {
     const playerAttacking = game.playerAction === "punch" || game.playerAction === "kick" || game.playerAction === "special";
     const cpuAttacking = game.cpuAction === "punch" || game.cpuAction === "kick" || game.cpuAction === "special";
@@ -3426,7 +3438,7 @@ function Home() {
     setMovementGear({ player: "still", cpu: "still" });
     setPlayerWalkIntent("neutral");
     setCpuWalkIntent("neutral");
-    resumeSequenceRef.current = false;
+    resumeSequenceRef.current = null;
     setResumeCountdown(0);
     setPaused(false);
     setTrainingMode(false);
@@ -3780,7 +3792,14 @@ function Home() {
           </div>
         )}
 
-        {trainingMode && game.phase === "fight" && <div className="training-badge">ENTRENAMIENTO · RIVAL QUIETO · VIDA INFINITA</div>}
+        {trainingMode && game.phase === "fight" && <div className="training-badge" role="group" aria-label="Postura del rival de entrenamiento">
+          <span>RIVAL</span>
+          {(["idle", "block", "crouch"] as const).map(stance => (
+            <button key={stance} type="button" aria-pressed={practiceStance === stance} onClick={() => setPracticeStance(stance)}>
+              {stance === "idle" ? "QUIETO" : stance === "block" ? "BLOQUEO" : "AGACHADO"}
+            </button>
+          ))}
+        </div>}
 
         {campaignStep > 0 && (
           <div className="campaign-ribbon" aria-live="polite">
@@ -3867,7 +3886,7 @@ function Home() {
             </ul>
           </div></>}</div>}
 
-        {game.phase === "fight" && <button className="pause-button" type="button" onClick={() => { resumeSequenceRef.current = false; setResumeCountdown(0); setPaused(true); }}>Ⅱ <small>PAUSA</small></button>}
+        {game.phase === "fight" && <button className="pause-button" type="button" onClick={pauseFight}>Ⅱ <small>PAUSA</small></button>}
 
         {game.phase === "over" && (
           <div className="modal-layer result-screen" aria-live="assertive">

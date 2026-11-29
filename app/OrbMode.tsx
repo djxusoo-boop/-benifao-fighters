@@ -5,10 +5,13 @@ import type { PointerEvent as ReactPointerEvent } from "react";
 import ArcadeCrowd from "./ArcadeCrowd";
 import FighterWalkLayers from "./FighterWalkLayers";
 import TouchStick from "./TouchStick";
+import { trackHeldPointer } from "./touch-joystick.mjs";
 import { canvasResolutionScale } from "./mobile-resources.mjs";
 import { preloadCoopFrames } from "./coop-preload";
 
 type FighterId = "maletilla" | "vanessa" | "josevictor" | "cristian" | "cesaret" | "borja" | "bacora" | "bonviure" | "elchica" | "ogalla" | "xuso" | "bomba" | "rafeta" | "tonimassama" | "nova" | "estefy" | "mad-dog" | "angerfist" | "dalmau";
+const FIRE_KEYS = new Set(["arrowup", "w", "1", "2", "3", "4", "h", "j", "k", "l", " ", "enter"]);
+
 type OrbStatus = "playing" | "won" | "lost";
 type Difficulty = "easy" | "normal";
 type OrbObjectKind = 0 | 1 | 2 | 3 | 4 | 5;
@@ -101,6 +104,7 @@ export default function OrbMode({ fighter, fighterName, soundOn, difficulty, cam
   const heroArtRef = useRef<HTMLDivElement>(null);
   const fireRef = useRef<() => void>(() => undefined);
   const inputRef = useRef({ left: false, right: false });
+  const fireTrackingRef = useRef<(() => void) | null>(null);
   const stickUpRef = useRef(false);
   const onExitRef = useRef(onExit);
   const onCompleteRef = useRef(onComplete);
@@ -347,22 +351,25 @@ export default function OrbMode({ fighter, fighterName, soundOn, difficulty, cam
       }
     };
 
+    const heldFireKeys = new Set<string>();
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (document.querySelector(".leaderboard-layer") || event.target instanceof HTMLElement && event.target.closest("input, textarea, select, [contenteditable=true]")) return;
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, [contenteditable=true]")) return;
       const key = event.key.toLowerCase();
-      if (["arrowleft", "arrowright", "a", "d", "h", "j", "k", "l", " "].includes(key)) event.preventDefault();
+      if ((key === "enter" || key === " ") && event.target instanceof HTMLElement && event.target.closest("button, a")) return;
+      if (FIRE_KEYS.has(key) || ["arrowleft", "arrowright", "a", "d"].includes(key)) event.preventDefault();
       if (key === "arrowleft" || key === "a") inputRef.current.left = true;
       if (key === "arrowright" || key === "d") inputRef.current.right = true;
-      if (key === "arrowup" || key === "w" || key === "1" || key === "2" || key === "3" || key === "4") {
-        if (!event.repeat) fire();
+      if (FIRE_KEYS.has(key) && !event.repeat) {
+        heldFireKeys.add(key);
+        fire();
       }
-      if ((key === "h" || key === "j" || key === "k" || key === "l" || key === " ") && !event.repeat) fire();
       if (key === "escape") onExitRef.current();
-      if (key === "enter" && !event.repeat) fire();
     };
 
     const handleKeyUp = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase();
+      heldFireKeys.delete(key);
       if (key === "arrowleft" || key === "a") inputRef.current.left = false;
       if (key === "arrowright" || key === "d") inputRef.current.right = false;
     };
@@ -371,6 +378,9 @@ export default function OrbMode({ fighter, fighterName, soundOn, difficulty, cam
     window.addEventListener("keyup", handleKeyUp);
     window.addEventListener("resize", resize);
     const releaseInput = () => {
+      heldFireKeys.clear();
+      fireTrackingRef.current?.();
+      fireTrackingRef.current = null;
       inputRef.current.left = false;
       inputRef.current.right = false;
       heroVelocity = 0;
@@ -541,6 +551,7 @@ export default function OrbMode({ fighter, fighterName, soundOn, difficulty, cam
       const floorY = height * 0.965;
 
       if (currentStatus === "playing") {
+        if (heldFireKeys.size || fireTrackingRef.current) fire(true);
         if (queuedShotUntil > 0) {
           if (time <= queuedShotUntil) fire(true);
           else queuedShotUntil = 0;
@@ -754,6 +765,15 @@ export default function OrbMode({ fighter, fighterName, soundOn, difficulty, cam
     inputRef.current[direction] = active;
   };
 
+  const holdFire = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (event.button !== 0 || fireTrackingRef.current) return;
+    event.preventDefault();
+    fireTrackingRef.current = trackHeldPointer(event.currentTarget, event.pointerId, {
+      release: () => { fireTrackingRef.current = null; },
+    });
+    fireRef.current();
+  };
+
   const beginTouch = (event: ReactPointerEvent<HTMLButtonElement>, action: () => void) => {
     event.preventDefault();
     action();
@@ -779,7 +799,7 @@ export default function OrbMode({ fighter, fighterName, soundOn, difficulty, cam
         <div ref={heroArtRef} className={`fighter-art ${fighter} orb-held face-right`}>{fighter !== "elchica" && fighter !== "ogalla" && <FighterWalkLayers />}</div>
       </div>
 
-      <div className="orb-instructions">A / D PARA MOVER · ESPACIO, J O K PARA DISPARAR · ESC PARA SALIR</div>
+      <div className="orb-instructions">A / D PARA MOVER · MANTÉN ESPACIO, J O K PARA DISPARAR · ESC PARA SALIR</div>
 
       {status === "playing" && (
         <div className="orb-touch-controls mode-stick-layout" aria-label="Controles de Rompeobjetos">
@@ -789,7 +809,7 @@ export default function OrbMode({ fighter, fighterName, soundOn, difficulty, cam
             if (intent.up && !stickUpRef.current) fireRef.current();
             stickUpRef.current = intent.up;
           }} />
-          <button type="button" className="orb-fire-button" onPointerDown={(event) => beginTouch(event, () => fireRef.current())} aria-label="Disparar">●<small>DISPARAR</small></button>
+          <button type="button" className="orb-fire-button" onPointerDown={holdFire} onClick={(event) => { if (event.detail === 0) fireRef.current(); }} aria-label="Disparar. Mantén pulsado para fuego continuo">●<small>DISPARAR</small></button>
         </div>
       )}
       {status === "playing" && <button type="button" className="orb-touch-exit" onPointerDown={(event) => beginTouch(event, onExit)} aria-label="Salir al menú">← MENÚ</button>}
