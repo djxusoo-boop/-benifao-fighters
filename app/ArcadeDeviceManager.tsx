@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { GAME_VERSION } from "./game-version";
 import { enterFullscreen, exitFullscreen, isFullscreen, setOptOut } from "./fullscreen";
 import { layoutViewport, preventLobbyPinch, protectPinchClicks } from "./viewport-guard.mjs";
 
@@ -11,8 +12,6 @@ type InstallPromptEvent = Event & {
 
 type WakeLockHandle = { release: () => Promise<void>; released?: boolean };
 
-const BUILD_VERSION = "V2.35.4";
-const BUILD_STORAGE_KEY = "hardcore-fighters-current-build";
 const BUILD_RELOAD_KEY = "hardcore-fighters-build-reload";
 
 const CORE_ASSETS = [
@@ -123,8 +122,8 @@ export default function ArcadeDeviceManager() {
           if (!hadController || reloading) return;
           reloading = true;
           try {
-            if (window.sessionStorage.getItem(BUILD_RELOAD_KEY) === BUILD_VERSION) return;
-            window.sessionStorage.setItem(BUILD_RELOAD_KEY, BUILD_VERSION);
+            if (window.sessionStorage.getItem(BUILD_RELOAD_KEY) === GAME_VERSION) return;
+            window.sessionStorage.setItem(BUILD_RELOAD_KEY, GAME_VERSION);
           } catch { /* Reloading once is still safe when session storage is unavailable. */ }
           // Never reload in the middle of a match: wait until the player is
           // back in the lobby (or the game is in the background).
@@ -139,16 +138,7 @@ export default function ArcadeDeviceManager() {
         navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
 
         void (async () => {
-          try {
-            const storedBuild = window.localStorage.getItem(BUILD_STORAGE_KEY);
-            if (storedBuild !== BUILD_VERSION && "caches" in window) {
-              const cacheNames = await window.caches.keys();
-              await Promise.all(cacheNames.filter((name) => name.startsWith("hardcore-fighters-")).map((name) => window.caches.delete(name)));
-            }
-            window.localStorage.setItem(BUILD_STORAGE_KEY, BUILD_VERSION);
-          } catch { /* Cache cleanup is best effort on restrictive Safari modes. */ }
-
-          const registration = await navigator.serviceWorker.register(`/sw.js?v=${BUILD_VERSION}`, {
+          const registration = await navigator.serviceWorker.register(`/sw.js?v=${GAME_VERSION}`, {
             scope: "/",
             updateViaCache: "none",
           });

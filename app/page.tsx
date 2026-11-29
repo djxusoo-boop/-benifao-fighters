@@ -17,6 +17,7 @@ import Leaderboard, { type LeaderboardMode } from "./Leaderboard";
 import FighterWalkLayers from "./FighterWalkLayers";
 import FighterVisibilityGuard from "./FighterVisibilityGuard";
 import AutoFullscreen from "./AutoFullscreen";
+import { GAME_VERSION } from "./game-version";
 import { markFrameLoaded } from "./frame-registry";
 import { isAppleMobile, retainPreloadImage } from "./mobile-resources.mjs";
 import { spookyContact, spookyPath } from "./spooky-path.mjs";
@@ -67,6 +68,8 @@ type FightCall = { text: string; side: Side; id: number } | null;
 type AttackInput = { level: AttackLevel; normalMove: NormalMove };
 type QueuedAttack = (AttackInput & { ready: boolean }) | null;
 const ATTACK_BUFFER_MS = 190;
+const NORMAL_LINK_BUFFER_MS = 340;
+const DOWNED_ACTIONS = new Set<Action>(["launched", "knockdown", "getup"]);
 const LIGHT_SPECIAL_DURATION_MS = 820;
 type ArcadeProgress = { fights: number; adventures: number; orbs: number; bestCombo: number; crowns?: number; medals?: number; bestTournament?: number; bestOrb?: number; bestAdventure?: number; losses?: number; trainingSessions?: number; winsByFighter?: Partial<Record<FighterId, number>> };
 type CampaignStep = 0 | 1 | 2 | 3 | 4;
@@ -176,7 +179,6 @@ const STAGES = [
 
 const GAME_TITLE = "HARDCORE FIGHTERS";
 const GAME_EDITION = "WEB · ARCADE EDITION";
-const GAME_VERSION = "V2.35.29";
 
 const ROUND_SECONDS = 99;
 const SUPER_MAX = 100;
@@ -818,6 +820,7 @@ function Home() {
   const dashCooldownRef = useRef<Record<Side, number>>({ player: 0, cpu: 0 });
   const evadeUntilRef = useRef<Record<Side, number>>({ player: 0, cpu: 0 });
   const queuedAttackRef = useRef<Record<Side, QueuedAttack>>({ player: null, cpu: null });
+  const hitRecoveryRef = useRef<Record<Side, number>>({ player: 0, cpu: 0 });
   const takeoffInputRef = useRef<Record<Side, AttackInput | null>>({ player: null, cpu: null });
   // Every attack owns a token. A delayed hit is ignored when its fighter was
   // interrupted, knocked down or has already started another move.
@@ -1586,7 +1589,9 @@ function Home() {
         return;
       }
       if (ownAction !== "idle" && ownAction !== "walk" && ownAction !== "dash" && ownAction !== "crouch" && ownAction !== "jump") {
-        if ((ownAction === "punch" || ownAction === "kick" || ownAction === "special") && cooldownRef.current[side] - now <= ATTACK_BUFFER_MS && !guardHeldRef.current[side]) {
+        const alternatingNormal = inputLevel === 0 && !airborne && (ownAction === "punch" || ownAction === "kick") && ownAction !== normalMove;
+        const inputWindow = alternatingNormal ? NORMAL_LINK_BUFFER_MS : ATTACK_BUFFER_MS;
+        if ((ownAction === "punch" || ownAction === "kick" || ownAction === "special") && cooldownRef.current[side] - now <= inputWindow && !guardHeldRef.current[side]) {
           queuedAttackRef.current[side] = { level: strongNormal ? inputLevel : level, normalMove, ready: false };
         }
         return;
@@ -1741,6 +1746,7 @@ function Home() {
       // game state rather than hoping a CSS atlas changes at the right time.
       // This keeps the late-roster poses in sync on Safari/Android too.
       const expectedAction: Action = level > 0 ? "special" : normalMove;
+      let canLink = false;
       const setPosePhase = (posePhase: FighterPosePhase) => {
         setGame((current) => {
           if (current.phase !== "fight") return current;
@@ -1776,7 +1782,7 @@ function Home() {
             targetX, attackDirection, spookyMove,
           );
           const contact = combatContact({
-            inFront: spookyMove ? Boolean(spookyHit) : targetIsInFront,
+            inFront: !DOWNED_ACTIONS.has(liveTargetAction) && (spookyMove ? Boolean(spookyHit) : targetIsInFront),
             distance: spookyMove ? 0 : weaponEnd === null ? liveDistance : Math.abs(targetX - castOrigin),
             range: weaponEnd === null ? specialRange : Math.abs(weaponEnd - castOrigin),
             evading: Date.now() < evadeUntilRef.current[targetSide],
@@ -1879,7 +1885,10 @@ function Home() {
             }), 280);
             return;
           }
-          if (!targetGuarded) registerCombo(side);
+          if (!targetGuarded) {
+            registerCombo(side);
+            canLink = level === 0 && !airborne && !strongNormal && !armored && !isKnockdownAttack;
+          }
           else {
             comboCountRef.current[side] = 0;
             setCombo((current) => ({ ...current, [side]: 0 }));
@@ -1922,23 +1931,25 @@ function Home() {
                   ? { ...current, cpuAction: "idle" }
                   : current;
             }), 1570);
-          } else {
+          } else if (!targetGuarded && !armored) {
+            const recovery = ++hitRecoveryRef.current[targetSide];
+            const stunMs = level > 0 ? 450 : normalMove === "kick" ? 410 : 350;
             later(() => {
-              setGame((current) => {
-                if (current.phase !== "fight") return current;
-                if (side === "player" && current.cpuAction === "hit") return { ...current, cpuAction: current.cpuAirborne ? "jump" : "idle" };
-                if (side === "cpu" && current.playerAction === "hit") return { ...current, playerAction: current.playerAirborne ? "jump" : "idle" };
-                return current;
-              });
-            }, 520);
+              if (hitRecoveryRef.current[targetSide] !== recovery) return;
+              const actionKey = targetSide === "player" ? "playerAction" : "cpuAction";
+              const airborneKey = targetSide === "player" ? "playerAirborne" : "cpuAirborne";
+              setGame((current) => current.phase === "fight" && current[actionKey] === "hit"
+                ? { ...current, [actionKey]: current[airborneKey] ? "jump" : "idle" } : current);
+            }, stunMs);
           }
         }, impactDelay);
 
-      later(() => {
-        if (attackTokenRef.current[side] !== attackToken) return;
+      let finished = false;
+      const finishAttack = () => {
+        if (finished || attackTokenRef.current[side] !== attackToken) return;
+        finished = true;
         setLowAttack((current) => current[side] ? { ...current, [side]: false } : current);
         const currentAction = side === "player" ? gameRef.current.playerAction : gameRef.current.cpuAction;
-        const expectedAction: Action = level > 0 ? "special" : normalMove;
         if (currentAction !== expectedAction) {
           queuedAttackRef.current[side] = null;
           setGame((current) => side === "player"
@@ -1960,7 +1971,21 @@ function Home() {
         });
         const queued = queuedAttackRef.current[side];
         if (queued) queued.ready = true;
-      }, actionDuration);
+      };
+      later(finishAttack, actionDuration);
+      if (level === 0 && !airborne && !isKnockdownAttack && !strongNormal) {
+        // Only a clean, grounded hit can link into the other normal attack.
+        // Keep the startup, contact and recoil poses before accepting the link.
+        later(() => {
+          const queued = queuedAttackRef.current[side];
+          const live = gameRef.current;
+          const action = side === "player" ? live.playerAction : live.cpuAction;
+          if (!canLink || attackTokenRef.current[side] !== attackToken || action !== expectedAction
+            || live.phase !== "fight" || guardHeldRef.current[side] || queued?.level !== 0 || queued.normalMove === normalMove) return;
+          cooldownRef.current[side] = Date.now();
+          finishAttack();
+        }, Math.round(actionDuration * .79));
+      }
     },
     [addMeter, applyPassiveOnHit, applySuperBonus, battleMode, beep, difficulty, fighterMaxX, fighterMinX, getAudio, haptic, later, minimumCombatGap, opponent, popDamage, progress.crowns, registerCombo, selected, sfx, showFightCall, soundOn, swing, trainingMode],
   );
@@ -1975,10 +2000,10 @@ function Home() {
     const rivalX = side === "player" ? snap.cpuX : snap.playerX;
     const targetAction = side === "player" ? snap.cpuAction : snap.playerAction;
     const targetAirborne = side === "player" ? snap.cpuAirborne : snap.playerAirborne;
-    if (["launched", "knockdown", "getup"].includes(targetAction)) return;
+    if (DOWNED_ACTIONS.has(targetAction)) return;
     cooldownRef.current[side] = now + 760;
     queuedAttackRef.current[side] = null;
-    attackTokenRef.current[side] += 1;
+    const attackToken = ++attackTokenRef.current[side];
     const direction = directionToOpponent(ownX, rivalX);
     setGame((current) => side === "player"
       ? { ...current, playerAction: "punch", playerAttackVariant: 2, playerPosePhase: 2, playerAttackDirection: direction, playerMove: null }
@@ -1998,7 +2023,17 @@ function Home() {
     const cpuScale = side === "cpu" && battleMode === "cpu" ? CPU_DAMAGE_SCALE[difficulty] : 1;
     const damage = Math.max(1, Math.round(12 * powerMultiplier(fighter) * defenseMultiplier(targetFighter) * balanceFactor(fighter, "power") / balanceFactor(targetFighter, "defense") * cpuScale));
     later(() => {
-      if (gameRef.current.phase !== "fight") return;
+      const live = gameRef.current;
+      const ownAction = side === "player" ? live.playerAction : live.cpuAction;
+      const liveTargetAction = side === "player" ? live.cpuAction : live.playerAction;
+      const inAir = side === "player" ? live.cpuAirborne : live.playerAirborne;
+      const attackerX = side === "player" ? live.playerX : live.cpuX;
+      const targetX = side === "player" ? live.cpuX : live.playerX;
+      const now = Date.now();
+      if (live.phase !== "fight" || attackTokenRef.current[side] !== attackToken || ownAction !== "punch"
+        || inAir || DOWNED_ACTIONS.has(liveTargetAction) || !attackFacesTarget(direction, attackerX, targetX)
+        || Math.abs(attackerX - targetX) > minimumCombatGap + 7
+        || now < Math.max(evadeUntilRef.current[target], immuneUntilRef.current[target], superArmorUntilRef.current[target])) return;
       setGame((current) => {
         if (current.phase !== "fight") return current;
         const next = { ...current, impact: current.impact + 1, impactLevel: 3 as const };
@@ -3752,7 +3787,7 @@ function Home() {
                 <div className="move-guide-grid">
                   <b>ANDAR</b><span>Cruceta o joystick</span>
                   <b>SALTAR</b><span>Botón configurado como SALTO</span>
-                  <b>PUÑO / PATADA</b><span>Ataques rápidos a corta distancia</span>
+                  <b>PUÑO / PATADA</b><span>Alterna ambos golpes tras acertar para encadenarlos más rápido</span>
                   <b>{playerData.specialOne}</b><span>Sin recarga · ESPECIAL 1</span>
                   <b>{playerData.specialTwo}</b><span>Sin recarga · ESPECIAL 2</span>
                   {!HEAVY_NORMAL_FIGHTERS.has(selected) && <><b>SUPER · {SUPER_MOVES[selected].name}</b><span>{SUPER_MOVES[selected].description}. Llena la barra SUPER golpeando y recibiendo golpes; con la barra llena, ESPECIAL 2 lo lanza</span></>}
