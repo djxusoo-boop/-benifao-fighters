@@ -141,3 +141,85 @@
 #game .fighter.motion-rig.dalmau:is(.walk,.dash).walk-frame-1 .fighter-pose .fighter-art { background-image:url("/assets/new-fighters/dalmau-draft/move-06.png")!important; animation:none!important; }
 #game .fighter.motion-rig.dalmau:is(.walk,.dash).walk-frame-2 .fighter-pose .fighter-art { background-image:url("/assets/new-fighters/dalmau-draft/move-07.png")!important; animation:none!important; }
 #game .fighter.motion-rig.dalmau:is(.walk,.dash).walk-frame-3 .fighter-pose .fighter-art { background-image:url("/assets/new-fighters/dalmau-draft/move-08.png")!important; animation:none!important; }
+
+/* Equipment sits separately from the body so it stays out of the hitbox. */
+:is(.character-card, .fighter).angerfist { --fighter-equipment: url("/assets/new-fighters/angerfist-guadana.webp"); }
+:is(.character-card, .fighter).mad-dog { --fighter-equipment: url("/assets/new-fighters/mad-dog-bulldog.webp"); }
+:is(.character-card, .fighter).dalmau { --fighter-equipment: url("/assets/new-fighters/dalmau-jack-daniels.webp"); }
+
+.select-screen.lobby-v2168 .character-card:is(.angerfist, .mad-dog, .dalmau):not(:has(.portrait[data-custom-portrait="true"]))::before,
+.arena .fighter.motion-rig.angerfist:is(.idle, .block, .walk):not(.airborne) .fighter-pose::before,
+.arena .fighter.motion-rig.dalmau:is(.idle, .block):not(.airborne) .fighter-pose::after,
+.arena .fighter.motion-rig.mad-dog:not(.defeated)::after {
+  content: "";
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  background: var(--fighter-equipment) center / contain no-repeat;
+}
+
+.select-screen.lobby-v2168 .character-card:is(.angerfist, .mad-dog, .dalmau):not(:has(.portrait[data-custom-portrait="true"]))::before {
+  display: block !important;
+  z-index: 2;
+}
+.character-card.angerfist::before {
+  right: 6%;
+  bottom: 19%;
+  width: 27%;
+  height: 76%;
+}
+.character-card.mad-dog::before {
+  left: 6%;
+  bottom: 19%;
+  width: 35%;
+  height: 51%;
+  background-position: left bottom;
+}
+.character-card.dalmau::before {
+  right: 8%;
+  bottom: 20%;
+  width: 20%;
+  height: 65%;
+  transform: rotate(-6deg);
+}
+
+.arena .fighter.motion-rig.angerfist .fighter-pose::before {
+  left: 52%;
+  top: 0;
+  width: 57%;
+  height: 101%;
+  background-position: left bottom;
+  transform: rotate(8deg);
+}
+.arena .fighter.motion-rig.angerfist.face-left .fighter-pose::before {
+  left: auto;
+  right: 52%;
+  background-position: right bottom;
+  transform: scaleX(-1) rotate(8deg);
+}
+.arena .fighter.motion-rig.dalmau .fighter-pose::after {
+  left: 64%;
+  top: 31%;
+  width: 14%;
+  height: 29%;
+  z-index: 2;
+  transform: rotate(-14deg);
+}
+.arena .fighter.motion-rig.dalmau.face-left .fighter-pose::after {
+  left: auto;
+  right: 64%;
+  transform: rotate(14deg);
+}
+.arena .fighter.motion-rig.mad-dog:not(.defeated)::after {
+  left: -3%;
+  bottom: 4%;
+  width: 45%;
+  height: 31%;
+  z-index: 2;
+  background-position: center bottom;
+}
+.arena .fighter.motion-rig.mad-dog.face-left:not(.defeated)::after {
+  left: auto;
+  right: -3%;
+  transform: scaleX(-1);
+}
