@@ -16,6 +16,15 @@ async function checkRecovery(page, url, fighter) {
   const hero = page.locator(`.arena.phase-fight .fighter.${fighter}:not(.cpu)`);
   await hero.waitFor();
 
+  const startX = await hero.evaluate(el => parseFloat(el.style.left));
+  await page.keyboard.down("w");
+  await page.keyboard.press("h");
+  await page.keyboard.up("w");
+  await hero.and(page.locator(".airborne.kick")).waitFor();
+  await hero.and(page.locator(".idle:not(.airborne)")).waitFor();
+  const landingX = await hero.evaluate(el => parseFloat(el.style.left));
+  assert.ok(Math.abs(landingX - startX) < 0.01, `${fighter}: a neutral jump moved sideways`);
+
   const sequence = ["j", "h", "k", "l", "k", "l"];
   const seen = await hero.evaluate(async (el, keys) => {
     const attacks = { j: "punch", h: "kick", k: "special", l: "special" };

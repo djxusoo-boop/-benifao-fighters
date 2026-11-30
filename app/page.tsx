@@ -46,6 +46,15 @@ type WalkIntent = "advance" | "retreat" | "neutral";
 type AttackDirection = "toward-left" | "toward-right";
 type Difficulty = "easy" | "normal" | "hard";
 type BattleMode = "cpu" | "local";
+
+function heldDirection(keys: ReadonlySet<string>, side: Side, battleMode: BattleMode) {
+  const player = side === "player";
+  const arrows = player ? battleMode === "cpu" : battleMode === "local";
+  const left = keys.has(player ? "touch-left" : "touch-cpu-left") || (player && keys.has("a")) || (arrows && keys.has("arrowleft"));
+  const right = keys.has(player ? "touch-right" : "touch-cpu-right") || (player && keys.has("d")) || (arrows && keys.has("arrowright"));
+  return Number(right) - Number(left);
+}
+
 type AiStyle = "balanced" | "aggressive" | "defensive";
 type ControlSize = "large" | "xl";
 type FighterStyle = "classic" | "neon" | "gold";
@@ -1770,17 +1779,6 @@ function Home() {
         return next;
       });
 
-      if (airborne) {
-        setGame((current) => {
-          const ownX = side === "player" ? current.playerX : current.cpuX;
-          const rivalX = side === "player" ? current.cpuX : current.playerX;
-          const dash = normalMove === "kick" && level === 0 ? 4.8 : level > 0 ? 1.8 : 2.8;
-          const proposedX = ownX + Math.sign(rivalX - ownX) * dash;
-          const nextX = Math.max(fighterMinX, Math.min(fighterMaxX, clampFighterStep(ownX, rivalX, proposedX, minimumCombatGap)));
-          return side === "player" ? { ...current, playerX: nextX } : { ...current, cpuX: nextX };
-        });
-      }
-
       // Render the preparation, the active strike and the recovery as actual
       // game state rather than hoping a CSS atlas changes at the right time.
       // This keeps the late-roster poses in sync on Safari/Android too.
@@ -2160,31 +2158,16 @@ function Home() {
     if (ownAction !== "idle" && ownAction !== "walk" && ownAction !== "crouch") return;
     takeoffInputRef.current[side] = null;
     jumpLockRef.current[side] = true;
-    const keys = keysRef.current;
-    const manualDirection = side === "player"
-      ? keys.has("a") || keys.has("touch-left") || (battleMode === "cpu" && keys.has("arrowleft"))
-        ? -1
-        : keys.has("d") || keys.has("touch-right") || (battleMode === "cpu" && keys.has("arrowright"))
-          ? 1
-          : 0
-      : keys.has("touch-cpu-left") || keys.has("arrowleft")
-        ? -1
-        : keys.has("touch-cpu-right") || keys.has("arrowright")
-          ? 1
-          : 0;
-    const forwardDirection = side === "player"
-      ? snapshot.cpuX >= snapshot.playerX ? 1 : -1
-      : snapshot.playerX >= snapshot.cpuX ? 1 : -1;
-    const direction = manualDirection || forwardDirection;
-    const ownStartX = side === "player" ? snapshot.playerX : snapshot.cpuX;
-    const rivalStartX = side === "player" ? snapshot.cpuX : snapshot.playerX;
-    const startingGap = Math.abs(rivalStartX - ownStartX);
-    const jumpingTowardRival = direction === forwardDirection;
-    const jumpTravel = jumpingTowardRival && startingGap <= 31
-      ? Math.max(0, startingGap - minimumCombatGap)
-      : manualDirection
-        ? 15.5
-        : 10.5;
+    const ownX = side === "player" ? snapshot.playerX : snapshot.cpuX;
+    const rivalX = side === "player" ? snapshot.cpuX : snapshot.playerX;
+    const forward = rivalX >= ownX ? 1 : -1;
+    const automated = side === "cpu" && battleMode === "cpu";
+    const direction = automated ? forward : heldDirection(keysRef.current, side, battleMode);
+    const reach = automated ? 10.5 : 15.5;
+    const freeSpace = Math.max(0, Math.abs(rivalX - ownX) - minimumCombatGap);
+    const jumpTravel = direction * (direction === forward ? Math.min(reach, freeSpace) : reach);
+    movementVelocityRef.current[side] = 0;
+    movementHeldRef.current[side] = 0;
 
     setGame((current) => side === "player"
       ? { ...current, playerAction: "crouch", playerAirborne: false }
@@ -2208,7 +2191,7 @@ function Home() {
       later(() => {
         if (!gameRef.current[airborneKey]) return;
         const duration = 645;
-        jumpTravelRef.current[side] = { velocity: direction * jumpTravel / duration, remaining: duration };
+        jumpTravelRef.current[side] = { velocity: jumpTravel / duration, remaining: duration };
         beep(285, 0.06, "triangle");
       }, 60);
       later(() => beep(98, 0.045, "square"), 695);
@@ -2227,7 +2210,7 @@ function Home() {
         }, 115);
       }, 820);
     }, 90);
-  }, [battleMode, beep, fighterMaxX, fighterMinX, later, minimumCombatGap]);
+  }, [battleMode, beep, later, minimumCombatGap]);
 
   const dash = useCallback((side: Side, direction: -1 | 1, evasive = false) => {
     const snapshot = gameRef.current;
@@ -2864,18 +2847,11 @@ function Home() {
         return;
       }
       if (pausedRef.current || document.hidden) return;
-      const movingLeft = keys.has("a") || (battleMode === "cpu" && keys.has("arrowleft")) || keys.has("touch-left");
-      const movingRight = keys.has("d") || (battleMode === "cpu" && keys.has("arrowright")) || keys.has("touch-right");
-      const cpuLeft = battleMode === "local" && (keys.has("touch-cpu-left") || keys.has("arrowleft"));
-      const cpuRight = battleMode === "local" && (keys.has("touch-cpu-right") || keys.has("arrowright"));
-      // Opposite directions cancel each other. This matters with D-pads and
-      // analogue sticks where a brief overlap otherwise caused unwanted drift.
-      const direction = movingLeft === movingRight ? 0 : movingLeft ? -1 : 1;
+      const direction = heldDirection(keys, "player", battleMode);
       const snapshot = gameRef.current;
       const movingTowardRival = snapshot.cpuX > snapshot.playerX ? direction > 0 : direction < 0;
 
-      const cpuManualDirection = cpuLeft === cpuRight ? 0 : cpuLeft ? -1 : 1;
-      const cpuDirection = battleMode === "cpu" ? cpuAiMovementDirectionRef.current : cpuManualDirection;
+      const cpuDirection = battleMode === "cpu" ? cpuAiMovementDirectionRef.current : heldDirection(keys, "cpu", battleMode);
       const cpuMovingTowardRival = snapshot.playerX > snapshot.cpuX ? cpuDirection > 0 : cpuDirection < 0;
 
 
@@ -2896,8 +2872,8 @@ function Home() {
       };
       const playerMoveAllowed = snapshot.playerAirborne || snapshot.playerAction === "idle" || snapshot.playerAction === "walk";
       const cpuMoveAllowed = snapshot.cpuAirborne || snapshot.cpuAction === "idle" || snapshot.cpuAction === "walk";
-      const playerStride = advance("player", playerMoveAllowed ? direction : 0, snapshot.playerAirborne, Boolean(direction && !movingTowardRival));
-      const cpuStride = advance("cpu", cpuMoveAllowed ? cpuDirection : 0, snapshot.cpuAirborne, Boolean(cpuDirection && !cpuMovingTowardRival));
+      const playerStride = advance("player", playerMoveAllowed && !jumpLockRef.current.player ? direction : 0, snapshot.playerAirborne, Boolean(direction && !movingTowardRival));
+      const cpuStride = advance("cpu", cpuMoveAllowed && !jumpLockRef.current.cpu ? cpuDirection : 0, snapshot.cpuAirborne, Boolean(cpuDirection && !cpuMovingTowardRival));
       const playerGear: MovementGear = Math.abs(playerStride.velocity) < 0.045 ? "still" : movementHeldRef.current.player > 9 ? "stride" : "start";
       const cpuGear: MovementGear = Math.abs(cpuStride.velocity) < 0.045 ? "still" : movementHeldRef.current.cpu > 9 ? "stride" : "start";
       if (playerGear !== lastPlayerGear || cpuGear !== lastCpuGear) {

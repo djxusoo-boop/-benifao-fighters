@@ -55,13 +55,6 @@
 #game .fighter.motion-rig.bomba.block .fighter-pose .fighter-art.bomba,
 #game .fighter.motion-rig.bomba.dodge .fighter-pose .fighter-art.bomba { background-image:url('/assets/new-fighters/bomba-guard-v2.webp')!important; animation:none!important; }
 #game .fighter.motion-rig.bomba.crouch .fighter-pose .fighter-art.bomba { background-image:url('/assets/new-fighters/bomba-crouch-v21849.webp')!important; animation:none!important; }
-#game .fighter.motion-rig.bomba.jump .fighter-pose .fighter-art.bomba,
-#game .fighter.motion-rig.bomba.airborne:not(.punch):not(.kick):not(.special) .fighter-pose .fighter-art.bomba { background-image:url('/assets/new-fighters/bomba-crouch-v21849.webp')!important; animation:none!important; }
-#game .fighter.motion-rig.bomba.hit .fighter-pose .fighter-art.bomba,
-#game .fighter.motion-rig.bomba.launched .fighter-pose .fighter-art.bomba,
-#game .fighter.motion-rig.bomba.knockdown .fighter-pose .fighter-art.bomba,
-#game .fighter.motion-rig.bomba.defeated .fighter-pose .fighter-art.bomba { background-image:url('/assets/new-fighters/bomba-guard-v2.webp')!important; animation:none!important; }
-#game .fighter.motion-rig.bomba.getup .fighter-pose .fighter-art.bomba { background-image:url('/assets/new-fighters/bomba-crouch-v21849.webp')!important; animation:none!important; }
 #game .fighter.motion-rig.bomba:is(.punch,.kick,.special) .fighter-pose .fighter-art.bomba {
   animation:none!important;
   background-repeat:no-repeat!important;
@@ -73,6 +66,10 @@
 #game .fighter.motion-rig.bomba.special:is(.hoe,.hoeSweep) .fighter-pose .fighter-art.bomba { background-image:url('/assets/new-fighters/bomba-hoe-strip-v21857.png')!important; }
 #game .fighter.motion-rig.bomba:is(.punch,.kick,.special).pose-phase-2 .fighter-pose .fighter-art.bomba { background-position:50% bottom!important; }
 #game .fighter.motion-rig.bomba:is(.punch,.kick,.special):is(.pose-phase-3,.pose-phase-4) .fighter-pose .fighter-art.bomba { background-position:100% bottom!important; }
+#game .fighter.motion-rig.bomba.jump .fighter-pose .fighter-art.bomba { background-image:url('/assets/new-fighters/bomba-jump-v23537.webp')!important; animation:none!important; }
+#game .fighter.motion-rig.bomba:is(.hit,.launched) .fighter-pose .fighter-art.bomba { background-image:url('/assets/new-fighters/bomba-impact-v23537.webp')!important; animation:none!important; }
+#game .fighter.motion-rig.bomba:is(.knockdown,.defeated) .fighter-pose .fighter-art.bomba { background-image:url('/assets/new-fighters/bomba-down-v23537.webp')!important; animation:none!important; }
+#game .fighter.motion-rig.bomba.getup .fighter-pose .fighter-art.bomba { background-image:url('/assets/new-fighters/bomba-rise-v23537.webp')!important; animation:none!important; }
 /* The generated three-image sheets overlap their cell boundaries: use the
    separate complete cutouts so fists and feet cannot leak from a neighbour. */
 #game .fighter.motion-rig.bomba:is(.punch,.kick,.special) .fighter-pose .fighter-art.bomba { background-size:contain!important; background-position:center bottom!important; }
@@ -165,14 +162,7 @@
 #game .fighter.motion-rig.tonimassama.special.fingerPeinetas.pose-phase-2 .fighter-pose .fighter-art.tonimassama,
 #game .fighter.motion-rig.tonimassama.special.fingerPeinetas.pose-phase-3 .fighter-pose .fighter-art.tonimassama { background-image:url('/assets/new-fighters/tonimassama-rig-v21849-punch.webp')!important; animation:none!important; }
 /* ogalla */
-#game .fighter.motion-rig.ogalla.jump .fighter-pose .fighter-art.ogalla,
-#game .fighter.motion-rig.ogalla.airborne:not(.punch):not(.kick):not(.special) .fighter-pose .fighter-art.ogalla { background-image:url('/assets/new-fighters/ogalla-crouch-v21849.webp')!important; animation:none!important; }
 #game .fighter.motion-rig.ogalla.crouch .fighter-pose .fighter-art.ogalla { background-image:url('/assets/new-fighters/ogalla-crouch-v21849.webp')!important; animation:none!important; }
-#game .fighter.motion-rig.ogalla.hit .fighter-pose .fighter-art.ogalla,
-#game .fighter.motion-rig.ogalla.launched .fighter-pose .fighter-art.ogalla { background-image:url('/assets/new-fighters/ogalla-guard-v2.webp')!important; animation:none!important; }
-#game .fighter.motion-rig.ogalla.knockdown .fighter-pose .fighter-art.ogalla,
-#game .fighter.motion-rig.ogalla.defeated .fighter-pose .fighter-art.ogalla { background-image:url('/assets/new-fighters/ogalla-guard-v2.webp')!important; animation:none!important; }
-#game .fighter.motion-rig.ogalla.getup .fighter-pose .fighter-art.ogalla { background-image:url('/assets/new-fighters/ogalla-crouch-v21849.webp')!important; animation:none!important; }
 #game .fighter.motion-rig.ogalla.dodge .fighter-pose .fighter-art.ogalla { background-image:url('/assets/new-fighters/ogalla-guard-v2.webp')!important; animation:none!important; }
 #game .fighter.motion-rig.ogalla.special.scepter.pose-phase-1 .fighter-pose .fighter-art.ogalla { background-image:url('/assets/new-fighters/ogalla-guard-v2.webp')!important; animation:none!important; }
 #game .fighter.motion-rig.ogalla.special.scepter.pose-phase-2 .fighter-pose .fighter-art.ogalla,
@@ -181,6 +171,10 @@
 #game .fighter.motion-rig.ogalla.special.artichokes.pose-phase-2 .fighter-pose .fighter-art.ogalla,
 #game .fighter.motion-rig.ogalla.special.artichokes.pose-phase-3 .fighter-pose .fighter-art.ogalla { background-image:url('/assets/new-fighters/ogalla-artichoke-attack-v2.webp')!important; animation:none!important; }
 #game .fighter.motion-rig.ogalla:is(.hit,.launched,.knockdown,.getup,.dodge,.jump,.special) .fighter-art.ogalla::before, #game .fighter.motion-rig.ogalla:is(.hit,.launched,.knockdown,.getup,.dodge,.jump,.special) .fighter-art.ogalla::after { content:none!important; }
+#game .fighter.motion-rig.ogalla.jump .fighter-pose .fighter-art.ogalla { background-image:url('/assets/new-fighters/ogalla-jump-v23537.webp')!important; animation:none!important; }
+#game .fighter.motion-rig.ogalla:is(.hit,.launched) .fighter-pose .fighter-art.ogalla { background-image:url('/assets/new-fighters/ogalla-impact-v23537.webp')!important; animation:none!important; }
+#game .fighter.motion-rig.ogalla:is(.knockdown,.defeated) .fighter-pose .fighter-art.ogalla { background-image:url('/assets/new-fighters/ogalla-down-v23537.webp')!important; animation:none!important; }
+#game .fighter.motion-rig.ogalla.getup .fighter-pose .fighter-art.ogalla { background-image:url('/assets/new-fighters/ogalla-rise-v23537.webp')!important; animation:none!important; }
 /* bonviure */
 #game .fighter.motion-rig.bonviure.hit .fighter-pose .fighter-art.bonviure,
 #game .fighter.motion-rig.bonviure.launched .fighter-pose .fighter-art.bonviure { background-image:url('/assets/new-fighters/bonviure-hit-v21849.webp')!important; animation:none!important; }
@@ -220,9 +214,6 @@
 #game .fighter.motion-rig.borja.special.venom.pose-phase-3 .fighter-pose .fighter-art.borja { background-image:url('/assets/new-fighters/borja-attack.webp')!important; animation:none!important; }
 #game .fighter.motion-rig.borja:is(.hit,.launched,.knockdown,.getup,.dodge,.jump,.special) .fighter-art.borja::before, #game .fighter.motion-rig.borja:is(.hit,.launched,.knockdown,.getup,.dodge,.jump,.special) .fighter-art.borja::after { content:none!important; }
 /* elchica */
-#game .fighter.motion-rig.elchica.jump .fighter-pose .fighter-art.elchica,
-#game .fighter.motion-rig.elchica.airborne:not(.punch):not(.kick):not(.special) .fighter-pose .fighter-art.elchica { background-image:url('/assets/new-fighters/elchica-crouch-v21849.webp')!important; animation:none!important; }
-#game .fighter.motion-rig.elchica.getup .fighter-pose .fighter-art.elchica { background-image:url('/assets/new-fighters/elchica-crouch-v21849.webp')!important; animation:none!important; }
 #game .fighter.motion-rig.elchica.special.jager.pose-phase-1 .fighter-pose .fighter-art.elchica { background-image:url('/assets/new-fighters/elchica-crouch-v21849.webp')!important; animation:none!important; }
 #game .fighter.motion-rig.elchica.special.jager.pose-phase-2 .fighter-pose .fighter-art.elchica,
 #game .fighter.motion-rig.elchica.special.jager.pose-phase-3 .fighter-pose .fighter-art.elchica { background-image:url('/assets/new-fighters/elchica-bottle-special-v2.webp')!important; animation:none!important; }
@@ -230,6 +221,10 @@
 #game .fighter.motion-rig.elchica.special.amber.pose-phase-2 .fighter-pose .fighter-art.elchica,
 #game .fighter.motion-rig.elchica.special.amber.pose-phase-3 .fighter-pose .fighter-art.elchica { background-image:url('/assets/new-fighters/elchica-throw-special-v2.webp')!important; animation:none!important; }
 #game .fighter.motion-rig.elchica:is(.hit,.launched,.knockdown,.getup,.dodge,.jump,.special) .fighter-art.elchica::before, #game .fighter.motion-rig.elchica:is(.hit,.launched,.knockdown,.getup,.dodge,.jump,.special) .fighter-art.elchica::after { content:none!important; }
+#game .fighter.motion-rig.elchica.jump .fighter-pose .fighter-art.elchica { background-image:url('/assets/new-fighters/elchica-jump-v23537.webp')!important; animation:none!important; }
+#game .fighter.motion-rig.elchica:is(.hit,.launched) .fighter-pose .fighter-art.elchica { background-image:url('/assets/new-fighters/elchica-impact-v23537.webp')!important; animation:none!important; }
+#game .fighter.motion-rig.elchica:is(.knockdown,.defeated) .fighter-pose .fighter-art.elchica { background-image:url('/assets/new-fighters/elchica-down-v23537.webp')!important; animation:none!important; }
+#game .fighter.motion-rig.elchica.getup .fighter-pose .fighter-art.elchica { background-image:url('/assets/new-fighters/elchica-rise-v23537.webp')!important; animation:none!important; }
 /* maletilla (original roster) */
 #game .fighter.motion-rig.maletilla:is(.punch,.kick,.special,.hit,.getup,.airborne) .fighter-art.maletilla::before, #game .fighter.motion-rig.maletilla:is(.punch,.kick,.special,.hit,.getup,.airborne) .fighter-art.maletilla::after { content:none!important; }
 #game .fighter.motion-rig.maletilla.punch.pose-phase-0 .fighter-pose .fighter-art.maletilla,
@@ -337,13 +332,13 @@
 #game .fighter.motion-rig.vanessa:is(.knockdown,.defeated,.getup) .fighter-walk-layers { display:none!important; }
 
 /* Fighters without a lying-down drawing fall onto their back (body rotates from the feet). */
-#game .fighter.motion-rig:is(.xuso,.bomba,.tonimassama,.ogalla,.bacora,.elchica):is(.knockdown,.defeated) .fighter-motion {
+#game .fighter.motion-rig:is(.xuso,.tonimassama,.bacora):is(.knockdown,.defeated) .fighter-motion {
   rotate: calc(var(--fwd) * -82deg);
   translate: calc(var(--fwd) * -18%) 6%;
   transition: rotate 260ms cubic-bezier(.5,0,.9,.6), translate 260ms ease-in;
 }
-#game .fighter.motion-rig:is(.xuso,.bomba,.tonimassama,.ogalla,.bacora,.elchica).launched .fighter-motion { rotate: calc(var(--fwd) * -32deg); translate: calc(var(--fwd) * -8%) -4%; }
-#game .fighter.motion-rig:is(.xuso,.bomba,.tonimassama,.ogalla,.bacora,.elchica).getup .fighter-motion { rotate: calc(var(--fwd) * -10deg); transition-duration: 380ms; }
+#game .fighter.motion-rig:is(.xuso,.tonimassama,.bacora).launched .fighter-motion { rotate: calc(var(--fwd) * -32deg); translate: calc(var(--fwd) * -8%) -4%; }
+#game .fighter.motion-rig:is(.xuso,.tonimassama,.bacora).getup .fighter-motion { rotate: calc(var(--fwd) * -10deg); transition-duration: 380ms; }
 
 /* Low attacks (from crouch): low jab and sweep */
 #game .fighter.low-attack.punch .fighter-motion { scale: 1.04 .8; translate: calc(var(--fwd) * 10px) 0; rotate: calc(var(--fwd) * 3deg); }

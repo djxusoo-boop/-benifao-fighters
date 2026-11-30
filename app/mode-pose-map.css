@@ -133,14 +133,14 @@
 #game .coop-player.elchica.walk.stride-alt .coop-player-art,
 #game .orb-hero.elchica.orb-moving.orb-walk-fast .fighter-art.elchica { background-image:url('/assets/new-fighters/elchica-rig-v21849-idle.webp')!important; animation:none!important; }
 #game .coop-player.elchica.jump .coop-player-art,
-#game .coop-player.elchica.airborne:where(:not(.fire,.special,.hit,.down)) .coop-player-art { background-image:url('/assets/new-fighters/elchica-crouch-v21849.webp')!important; animation:none!important; }
+#game .coop-player.elchica.airborne:where(:not(.fire,.special,.hit,.down)) .coop-player-art { background-image:url('/assets/new-fighters/elchica-jump-v23537.webp')!important; animation:none!important; }
 #game .coop-player.elchica.fire .coop-player-art,
 #game .orb-hero.elchica.orb-firing .fighter-art.elchica { background-image:url('/assets/new-fighters/elchica-bottle-special-v2.webp')!important; animation:none!important; }
 #game .coop-player.elchica.special .coop-player-art { background-image:url('/assets/new-fighters/elchica-throw-special-v2.webp')!important; animation:none!important; }
-#game .coop-player.elchica.dodge .coop-player-art,
-#game .coop-player.elchica.revive .coop-player-art { background-image:url('/assets/new-fighters/elchica-rig-v21849-recover.webp')!important; animation:none!important; }
-#game .coop-player.elchica.hit .coop-player-art { background-image:url('/assets/new-fighters/elchica-rig-v21849-recover.webp')!important; animation:none!important; }
-#game .coop-player.elchica.down .coop-player-art,
+#game .coop-player.elchica.dodge .coop-player-art { background-image:url('/assets/new-fighters/elchica-rig-v21849-recover.webp')!important; animation:none!important; }
+#game .coop-player.elchica.revive .coop-player-art { background-image:url('/assets/new-fighters/elchica-rise-v23537.webp')!important; animation:none!important; }
+#game .coop-player.elchica.hit .coop-player-art { background-image:url('/assets/new-fighters/elchica-impact-v23537.webp')!important; animation:none!important; }
+#game .coop-player.elchica.down .coop-player-art { background-image:url('/assets/new-fighters/elchica-down-v23537.webp')!important; animation:none!important; }
 #game .orb-hero.elchica.orb-defeated .fighter-art.elchica { background-image:url('/assets/new-fighters/elchica-rig-v21849-recover.webp')!important; animation:none!important; }
 #game .orb-hero.elchica.orb-victory-dance .fighter-art.elchica { background-image:url('/assets/new-fighters/elchica-bottle-special-v2.webp')!important; animation:none!important; }
 /* ogalla */
@@ -154,14 +154,14 @@
 #game .coop-player.ogalla.walk.stride-alt .coop-player-art,
 #game .orb-hero.ogalla.orb-moving.orb-walk-fast .fighter-art.ogalla { background-image:url('/assets/new-fighters/ogalla-idle-v2.webp')!important; animation:none!important; }
 #game .coop-player.ogalla.jump .coop-player-art,
-#game .coop-player.ogalla.airborne:where(:not(.fire,.special,.hit,.down)) .coop-player-art { background-image:url('/assets/new-fighters/ogalla-crouch-v21849.webp')!important; animation:none!important; }
+#game .coop-player.ogalla.airborne:where(:not(.fire,.special,.hit,.down)) .coop-player-art { background-image:url('/assets/new-fighters/ogalla-jump-v23537.webp')!important; animation:none!important; }
 #game .coop-player.ogalla.fire .coop-player-art,
 #game .orb-hero.ogalla.orb-firing .fighter-art.ogalla { background-image:url('/assets/new-fighters/ogalla-artichoke-attack-v2.webp')!important; animation:none!important; }
 #game .coop-player.ogalla.special .coop-player-art { background-image:url('/assets/new-fighters/ogalla-staff-special-v2.webp')!important; animation:none!important; }
-#game .coop-player.ogalla.dodge .coop-player-art,
-#game .coop-player.ogalla.revive .coop-player-art { background-image:url('/assets/new-fighters/ogalla-guard-v2.webp')!important; animation:none!important; }
-#game .coop-player.ogalla.hit .coop-player-art { background-image:url('/assets/new-fighters/ogalla-guard-v2.webp')!important; animation:none!important; }
-#game .coop-player.ogalla.down .coop-player-art,
+#game .coop-player.ogalla.dodge .coop-player-art { background-image:url('/assets/new-fighters/ogalla-guard-v2.webp')!important; animation:none!important; }
+#game .coop-player.ogalla.revive .coop-player-art { background-image:url('/assets/new-fighters/ogalla-rise-v23537.webp')!important; animation:none!important; }
+#game .coop-player.ogalla.hit .coop-player-art { background-image:url('/assets/new-fighters/ogalla-impact-v23537.webp')!important; animation:none!important; }
+#game .coop-player.ogalla.down .coop-player-art { background-image:url('/assets/new-fighters/ogalla-down-v23537.webp')!important; animation:none!important; }
 #game .orb-hero.ogalla.orb-defeated .fighter-art.ogalla { background-image:url('/assets/new-fighters/ogalla-guard-v2.webp')!important; animation:none!important; }
 #game .orb-hero.ogalla.orb-victory-dance .fighter-art.ogalla { background-image:url('/assets/new-fighters/ogalla-staff-special-v2.webp')!important; animation:none!important; }
 /* xuso */
@@ -196,14 +196,14 @@
 #game .coop-player.bomba.walk.stride-alt .coop-player-art,
 #game .orb-hero.bomba.orb-moving.orb-walk-fast .fighter-art.bomba { background-image:url('/assets/new-fighters/bomba-idle-v2.webp')!important; animation:none!important; }
 #game .coop-player.bomba.jump .coop-player-art,
-#game .coop-player.bomba.airborne:where(:not(.fire,.special,.hit,.down)) .coop-player-art { background-image:url('/assets/new-fighters/bomba-crouch-v21849.webp')!important; animation:none!important; }
+#game .coop-player.bomba.airborne:where(:not(.fire,.special,.hit,.down)) .coop-player-art { background-image:url('/assets/new-fighters/bomba-jump-v23537.webp')!important; animation:none!important; }
 #game .coop-player.bomba.fire .coop-player-art,
 #game .orb-hero.bomba.orb-firing .fighter-art.bomba { background-image:url('/assets/new-fighters/bomba-rig-v21847-punch.webp')!important; animation:none!important; }
 #game .coop-player.bomba.special .coop-player-art { background-image:url('/assets/new-fighters/bomba-hoe-attack-v2.webp')!important; animation:none!important; }
-#game .coop-player.bomba.dodge .coop-player-art,
-#game .coop-player.bomba.revive .coop-player-art { background-image:url('/assets/new-fighters/bomba-guard-v2.webp')!important; animation:none!important; }
-#game .coop-player.bomba.hit .coop-player-art { background-image:url('/assets/new-fighters/bomba-guard-v2.webp')!important; animation:none!important; }
-#game .coop-player.bomba.down .coop-player-art,
+#game .coop-player.bomba.dodge .coop-player-art { background-image:url('/assets/new-fighters/bomba-guard-v2.webp')!important; animation:none!important; }
+#game .coop-player.bomba.revive .coop-player-art { background-image:url('/assets/new-fighters/bomba-rise-v23537.webp')!important; animation:none!important; }
+#game .coop-player.bomba.hit .coop-player-art { background-image:url('/assets/new-fighters/bomba-impact-v23537.webp')!important; animation:none!important; }
+#game .coop-player.bomba.down .coop-player-art { background-image:url('/assets/new-fighters/bomba-down-v23537.webp')!important; animation:none!important; }
 #game .orb-hero.bomba.orb-defeated .fighter-art.bomba { background-image:url('/assets/new-fighters/bomba-guard-v2.webp')!important; animation:none!important; }
 #game .orb-hero.bomba.orb-victory-dance .fighter-art.bomba { background-image:url('/assets/new-fighters/bomba-hoe-attack-v2.webp')!important; animation:none!important; }
 /* tonimassama */
@@ -270,3 +270,6 @@
 #game .orb-hero.nova.orb-defeated .fighter-art.nova { background-image:url('/assets/new-fighters/yoye-down.webp')!important; animation:none!important; }
 #game .orb-hero.nova.orb-victory-dance .fighter-art.nova { background-image:url('/assets/new-fighters/nova-frame-3.webp')!important; animation:none!important; }
 
+
+/* These fighters have a floor pose with the body already horizontal. */
+#game .coop-player:is(.bomba,.ogalla,.elchica).down { transform:translateX(-50%); }
