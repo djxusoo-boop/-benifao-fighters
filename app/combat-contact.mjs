@@ -20,6 +20,8 @@ const closeRanges = { scepter: 28, hoe: 32, hoeSweep: 35 };
 
 /** Match projectile and extended-weapon contact distance to their on-screen travel. */
 export function fighterAttackRange(specialMove, normalMove, airborne = false) {
+  const equipped = equipmentStrike(specialMove);
+  if (equipped) return equipped.reach;
   const normalRange = normalMove === "kick" ? 24 : 19;
   // These projectiles cross the whole arena, including the opening positions.
   if (specialMove === "goldPistol" || specialMove === "fingerPeinetas") return 100;
@@ -99,4 +101,26 @@ export function weaponEndpoint(move, origin, target, airborne) {
   if (!["anchor", "hoe", "hoeSweep", "scepter"].includes(move)) return null;
   const reach = fighterAttackRange(move, "punch", airborne);
   return origin + Math.sign(target - origin) * Math.min(Math.abs(target - origin), reach);
+}
+
+export const EQUIPMENT_STRIKES = {
+  scytheCut: { reach: 30, travel: false },
+  scytheSweep: { reach: 38, travel: false },
+  bulldogCharge: { reach: 45, travel: true },
+  bulldogBite: { reach: 55, travel: true },
+  bottleStrike: { reach: 25, travel: false },
+  bottleThrow: { reach: 62, travel: true },
+};
+
+/** @param {string | null} move */
+export function equipmentStrike(move) {
+  if (!move || !Object.hasOwn(EQUIPMENT_STRIKES, move)) return null;
+  return EQUIPMENT_STRIKES[/** @type {keyof typeof EQUIPMENT_STRIKES} */ (move)];
+}
+
+/** Fix the aim at launch. The same endpoint is used for art and contact. */
+export function equipmentStrikePath(origin, target, direction, reach) {
+  const sign = direction === "toward-right" ? 1 : -1;
+  const gap = Math.max(0, (target - origin) * sign);
+  return origin + sign * Math.min(gap, reach);
 }

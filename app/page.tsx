@@ -22,7 +22,7 @@ import { markFrameLoaded } from "./frame-registry";
 import { isAppleMobile, retainPreloadImage } from "./mobile-resources.mjs";
 import { spookyContact, spookyPath } from "./spooky-path.mjs";
 import { FIGHTER_FRAMES } from "./fighter-frames";
-import { advanceCombatStride, advanceWalkPhase, attackFacesTarget, clampFighterStep, combatApproachGap, combatContact, directionToOpponent, fighterAttackRange, weaponEndpoint, visibleFighterBounds } from "./combat-contact.mjs";
+import { advanceCombatStride, advanceWalkPhase, attackFacesTarget, clampFighterStep, combatApproachGap, combatContact, directionToOpponent, EQUIPMENT_STRIKES, equipmentStrike, equipmentStrikePath, fighterAttackRange, weaponEndpoint, visibleFighterBounds } from "./combat-contact.mjs";
 import { joystickIntent, trackHeldPointer } from "./touch-joystick.mjs";
 import GameErrorBoundary from "./GameErrorBoundary";
 import LobbyJump from "./LobbyJump";
@@ -39,7 +39,7 @@ type FighterId = "maletilla" | "vanessa" | "josevictor" | "cristian" | "cesaret"
 type Phase = "select" | "intro" | "fight" | "ko" | "over" | "orbs" | "platform" | "coop" | "prison-slug" | "campaign-final";
 type Action = "idle" | "walk" | "dash" | "dodge" | "crouch" | "punch" | "kick" | "special" | "jump" | "block" | "hit" | "launched" | "knockdown" | "getup";
 type Side = "player" | "cpu";
-type SpecialMove = "bottles" | "mushrooms" | "microphone" | "ears" | "bags" | "money" | "vinyl" | "speakers" | "fish" | "fishstorm" | "toad" | "venom" | "shield" | "staff" | "anchor" | "chain" | "jager" | "amber" | "scepter" | "artichokes" | "dog" | "howl" | "hoe" | "hoeSweep" | "flag" | "flagSweep" | "goldPistol" | "fingerPeinetas" | "prism" | "prismBurst" | "machete" | "leafStorm";
+type SpecialMove = keyof typeof EQUIPMENT_STRIKES | "bottles" | "mushrooms" | "microphone" | "ears" | "bags" | "money" | "vinyl" | "speakers" | "fish" | "fishstorm" | "toad" | "venom" | "shield" | "staff" | "anchor" | "chain" | "jager" | "amber" | "scepter" | "artichokes" | "dog" | "howl" | "hoe" | "hoeSweep" | "flag" | "flagSweep" | "goldPistol" | "fingerPeinetas" | "prism" | "prismBurst" | "machete" | "leafStorm";
 type NormalMove = "punch" | "kick";
 type AttackLevel = 0 | 1 | 2;
 type WalkIntent = "advance" | "retreat" | "neutral";
@@ -94,8 +94,8 @@ type GameState = {
   cpuMove: SpecialMove | null;
   playerAttackDirection: AttackDirection;
   cpuAttackDirection: AttackDirection;
-  playerCast?: { origin: number; target: number; airborne: boolean };
-  cpuCast?: { origin: number; target: number; airborne: boolean };
+  playerCast?: { origin: number; target: number; airborne: boolean; superAttack?: boolean };
+  cpuCast?: { origin: number; target: number; airborne: boolean; superAttack?: boolean };
   playerAttackVariant: AttackVariant;
   cpuAttackVariant: AttackVariant;
   playerPosePhase: FighterPosePhase;
@@ -107,9 +107,9 @@ type GameState = {
 };
 
 const FIGHTERS: Record<FighterId, { name: string; title: string; specialOne: string; specialTwo: string; color: string }> = {
-  "mad-dog": { name: "MAD DOG", title: "", specialOne: "SIN ESPECIAL", specialTwo: "SIN ESPECIAL", color: "#f0a24c" },
-  "angerfist": { name: "ANGERFIST", title: "", specialOne: "SIN ESPECIAL", specialTwo: "SIN ESPECIAL", color: "#f0a24c" },
-  "dalmau": { name: "DALMAU", title: "", specialOne: "SIN ESPECIAL", specialTwo: "SIN ESPECIAL", color: "#f0a24c" },
+  "mad-dog": { name: "MAD DOG", title: "", specialOne: "EMBESTIDA DEL BULLDOG", specialTwo: "MORDISCO DEL BULLDOG", color: "#eed17d" },
+  "angerfist": { name: "ANGERFIST", title: "", specialOne: "TAJO DE GUADAÑA", specialTwo: "BARRIDO DE GUADAÑA", color: "#cdb2ff" },
+  "dalmau": { name: "DALMAU", title: "", specialOne: "GOLPE DE BOTELLA", specialTwo: "BOTELLA AL VUELO", color: "#ffa33b" },
   maletilla: {
     name: "MALETILLA",
     title: "EL AMO DEL RUIDO",
@@ -152,12 +152,11 @@ const FIGHTERS: Record<FighterId, { name: string; title: string; specialOne: str
   estefy: { name: "ESTEFY", title: "LA CAPITANA DEL MACHETE", specialOne: "MACHETAZO", specialTwo: "TORMENTA DE HOJAS", color: "#ffd21f" },
 };
 
-const HEAVY_NORMAL_FIGHTERS = new Set<FighterId>(["mad-dog", "angerfist", "dalmau"]);
 const FIGHTER_ORDER: FighterId[] = ["maletilla", "vanessa", "josevictor", "cristian", "borja", "bacora", "bonviure", "elchica", "ogalla", "xuso", "bomba", "rafeta", "tonimassama", "nova", "estefy", "mad-dog", "angerfist", "dalmau"];
 const MODE_ORDER = ["arcade", "fight", "coop", "orbs", "central", "slug", "tournament", "training", "ranking", "moves", "profile"] as const;
 type LobbyModeId = typeof MODE_ORDER[number];
 const SHORT_SPECIALS: Record<FighterId, [string, string]> = {
-  "mad-dog": ["PUÑO FUERTE", "PATADA FUERTE"], angerfist: ["PUÑO FUERTE", "PATADA FUERTE"], dalmau: ["PUÑO FUERTE", "PATADA FUERTE"],
+  "mad-dog": ["EMBESTIDA", "MORDISCO"], angerfist: ["TAJO", "BARRIDO"], dalmau: ["BOTELLA", "LANZAR"],
   maletilla: ["CLORETILO", "SETAS"], vanessa: ["MICRO", "OREJAS"],
   josevictor: ["BOLSAS", "BILLETES"], cristian: ["VINILOS", "KRK 8"],
   cesaret: ["PESCADO", "PECES"], borja: ["SAPO", "VENENO"],
@@ -241,6 +240,9 @@ const lobbyDesignFrom = (value: unknown): LobbyDesign => {
 };
 
 const specialFor = (fighter: FighterId, level: Exclude<AttackLevel, 0>): SpecialMove => {
+  if (fighter === "angerfist") return level === 1 ? "scytheCut" : "scytheSweep";
+  if (fighter === "mad-dog") return level === 1 ? "bulldogCharge" : "bulldogBite";
+  if (fighter === "dalmau") return level === 1 ? "bottleStrike" : "bottleThrow";
   if (fighter === "cesaret") return level === 1 ? "fish" : "fishstorm";
   if (fighter === "borja") return level === 1 ? "toad" : "venom";
   if (fighter === "bacora") return level === 1 ? "shield" : "staff";
@@ -260,6 +262,9 @@ const specialFor = (fighter: FighterId, level: Exclude<AttackLevel, 0>): Special
 };
 
 const MOVE_LABELS: Record<SpecialMove, string> = {
+  scytheCut: "¡TAJO DE GUADAÑA!", scytheSweep: "¡BARRIDO DE GUADAÑA!",
+  bulldogCharge: "¡EMBESTIDA DEL BULLDOG!", bulldogBite: "¡MORDISCO DEL BULLDOG!",
+  bottleStrike: "¡GOLPE DE BOTELLA!", bottleThrow: "¡BOTELLA AL VUELO!",
   bottles: "¡RÁFAGA DE CLORETILO!",
   mushrooms: "¡TORMENTA DE SETAS!",
   microphone: "¡MICRÓFONO GIGANTE!",
@@ -278,6 +283,9 @@ const MOVE_LABELS: Record<SpecialMove, string> = {
 };
 
 const MOVE_ASSETS: Record<SpecialMove, string> = {
+  scytheCut: "/assets/new-fighters/angerfist-guadana.webp", scytheSweep: "/assets/new-fighters/angerfist-guadana.webp",
+  bulldogCharge: "/assets/new-fighters/mad-dog-bulldog.webp", bulldogBite: "/assets/new-fighters/mad-dog-bulldog.webp",
+  bottleStrike: "/assets/new-fighters/dalmau-jack-daniels.webp", bottleThrow: "/assets/new-fighters/dalmau-jack-daniels.webp",
   machete: "/assets/new-fighters/estefy/machete-arco.webp",
   leafStorm: "/assets/new-fighters/estefy/machete-hojas.webp",
   bottles: "/assets/mobile/cloretilo-projectile-v1.webp",
@@ -418,8 +426,26 @@ function DogSpecial({ move, side, origin, target, direction }: { move: "dog" | "
   );
 }
 
-function SpecialEffect({ move, side, origin, target, arenaWidth, direction, airborne = false, color = "#ff8b2b", heavy = false }: { move: SpecialMove; side: Side; origin: number; target: number; arenaWidth: number; direction: AttackDirection; airborne?: boolean; color?: string; heavy?: boolean }) {
+function SpecialEffect({ move, side, origin, target, arenaWidth, direction, airborne = false, color = "#ff8b2b", heavy = false, phase = 0, superAttack = false }: { move: SpecialMove; side: Side; origin: number; target: number; arenaWidth: number; direction: AttackDirection; airborne?: boolean; color?: string; heavy?: boolean; phase?: FighterPosePhase; superAttack?: boolean }) {
   if (move === "dog" || move === "howl") return <DogSpecial move={move} side={side} origin={origin} target={target} direction={direction} />;
+  const equipment = equipmentStrike(move);
+  if (equipment) {
+    const sign = direction === "toward-right" ? 1 : -1;
+    const dog = move === "bulldogCharge" || move === "bulldogBite";
+    const asset = move === "bulldogBite" && phase === 2 ? "/assets/new-fighters/mad-dog-mordisco.webp" : MOVE_ASSETS[move];
+    const start = Math.max(4, Math.min(96, origin + sign * (dog ? -8 : 4)));
+    const reach = equipment.reach + (superAttack ? 18 : 0);
+    const end = equipment.travel ? target : origin + sign * Math.min(reach, Math.abs(target - origin));
+    const duration = superAttack ? 1400 : heavy ? 980 : LIGHT_SPECIAL_DURATION_MS;
+    const contactMs = Math.round(duration * (superAttack ? .62 : .38));
+    const style = { "--equipment-start": `${start}%`, "--equipment-end": `${end}%`, "--equipment-flight": `${contactMs}ms`, "--fx-color": color } as CSSProperties;
+    return <div className={`special-fx equipment-fx equipment-${move} ${direction} ${phase >= 3 ? "returning" : ""}`} style={style} aria-hidden="true">
+      <b className="move-callout">{MOVE_LABELS[move]}</b>
+      {equipment.travel
+        ? <span className={`equipment-flight ${dog ? "equipment-dog" : "equipment-bottle"}`}><img src={asset} alt="" /></span>
+        : <span className="equipment-sweep" style={{ left: `${Math.min(origin, end)}%`, width: `${Math.abs(end - origin)}%`, top: airborne ? "38%" : move === "scytheSweep" ? "67%" : "49%" }} />}
+    </div>;
+  }
   const endpoint = weaponEndpoint(move, origin, target, airborne);
   if (endpoint !== null) {
     const sign = direction === "toward-right" ? 1 : -1;
@@ -509,14 +535,14 @@ function FightScene({ view, playerFighterRef, cpuFighterRef }: { view: FightView
           <div className={`fighter-hud player-hud ${game.playerAction === "hit" || game.playerAction === "launched" ? "damaged" : ""}`}>
             <div className="hud-name"><span>1P · {Math.ceil(game.playerHealth)}%</span>{playerData.name}</div>
             <div className={`health-track ${game.playerHealth <= 25 ? "critical" : ""}`}><i className="health-trail" style={{ width: `${game.playerHealth}%` }} /><span style={{ width: `${game.playerHealth}%` }} /></div>
-            {!HEAVY_NORMAL_FIGHTERS.has(selected) && (<div className={`super-meter ${superMeter.player >= SUPER_MAX ? "full" : ""}`} aria-label={`Barra de super ${Math.round(superMeter.player)}%`}><span style={{ width: `${superMeter.player}%` }} /><b>{superMeter.player >= SUPER_MAX ? "¡SUPER LISTO! · L" : `SUPER ${Math.round(superMeter.player)}%`}</b></div>)}
+            <div className={`super-meter ${superMeter.player >= SUPER_MAX ? "full" : ""}`} aria-label={`Barra de super ${Math.round(superMeter.player)}%`}><span style={{ width: `${superMeter.player}%` }} /><b>{superMeter.player >= SUPER_MAX ? "¡SUPER LISTO! · L" : `SUPER ${Math.round(superMeter.player)}%`}</b></div>
             <div className="round-pips" aria-label={`${roundWins.player} rondas ganadas`}><i className={roundWins.player >= 1 ? "won" : ""} /><i className={roundWins.player >= 2 ? "won" : ""} /></div>
           </div>
           <div className="timer" aria-label={trainingMode ? "Entrenamiento sin límite" : `${game.timer} segundos`}><small>{trainingMode ? "TRAIN" : `R${roundNumber}`}</small><span>{trainingMode ? "∞" : String(game.timer).padStart(2, "0")}</span></div>
           <div className={`fighter-hud cpu-hud ${game.cpuAction === "hit" || game.cpuAction === "launched" ? "damaged" : ""}`}>
             <div className="hud-name">{cpuData.name}<span>{battleMode === "local" ? "2P" : "CPU"} · {Math.ceil(game.cpuHealth)}%</span></div>
             <div className={`health-track ${game.cpuHealth <= 25 ? "critical" : ""}`}><i className="health-trail" style={{ width: `${game.cpuHealth}%` }} /><span style={{ width: `${game.cpuHealth}%` }} /></div>
-            {!HEAVY_NORMAL_FIGHTERS.has(opponent) && (<div className={`super-meter ${superMeter.cpu >= SUPER_MAX ? "full" : ""}`} aria-label={`Barra de super rival ${Math.round(superMeter.cpu)}%`}><span style={{ width: `${superMeter.cpu}%` }} /><b>{superMeter.cpu >= SUPER_MAX ? "¡SUPER LISTO!" : `SUPER ${Math.round(superMeter.cpu)}%`}</b></div>)}
+            <div className={`super-meter ${superMeter.cpu >= SUPER_MAX ? "full" : ""}`} aria-label={`Barra de super rival ${Math.round(superMeter.cpu)}%`}><span style={{ width: `${superMeter.cpu}%` }} /><b>{superMeter.cpu >= SUPER_MAX ? "¡SUPER LISTO!" : `SUPER ${Math.round(superMeter.cpu)}%`}</b></div>
             <div className="round-pips" aria-label={`${roundWins.cpu} rondas ganadas`}><i className={roundWins.cpu >= 1 ? "won" : ""} /><i className={roundWins.cpu >= 2 ? "won" : ""} /></div>
           </div>
         </div>
@@ -591,6 +617,8 @@ function FightScene({ view, playerFighterRef, cpuFighterRef }: { view: FightView
             airborne={game.playerCast?.airborne ?? game.playerAirborne}
             color={playerData.color}
             heavy={game.playerMove === specialFor(selected, 2)}
+            phase={game.playerPosePhase}
+            superAttack={Boolean(game.playerCast?.superAttack)}
           />
         )}
         {game.cpuAction === "special" && game.cpuMove && (
@@ -604,6 +632,8 @@ function FightScene({ view, playerFighterRef, cpuFighterRef }: { view: FightView
             airborne={game.cpuCast?.airborne ?? game.cpuAirborne}
             color={cpuData.color}
             heavy={game.cpuMove === specialFor(opponent, 2)}
+            phase={game.cpuPosePhase}
+            superAttack={Boolean(game.cpuCast?.superAttack)}
           />
         )}
 
@@ -616,7 +646,7 @@ function FightScene({ view, playerFighterRef, cpuFighterRef }: { view: FightView
           <DogSpecial key={`passive-dog-${passiveDog.id}`} move="dog" side={passiveDog.side}
             origin={passiveDog.origin} target={passiveDog.target} direction={passiveDog.direction} />
         )}
-        {superFx && <SuperEffect key={`superfx-${superFx.id}`} fx={superFx} minimal={Boolean(SUPER_ANIM[superFx.fighter])} />}
+        {superFx && <SuperEffect key={`superfx-${superFx.id}`} fx={superFx} minimal={Boolean(SUPER_ANIM[superFx.fighter] || equipmentStrike(specialFor(superFx.fighter, 2)))} />}
         {(["player", "cpu"] as Side[]).map((side) => {
           const anim = superAnim[side];
           if (!anim || !anim.companion) return null;
@@ -1382,7 +1412,6 @@ function Home() {
 
   const addMeter = useCallback((side: Side, amount: number) => {
     const fighter = side === "player" ? selected : opponent;
-    if (HEAVY_NORMAL_FIGHTERS.has(fighter)) return;
     const previous = superMeterRef.current[side];
     const fighterPassive = FIGHTER_PROFILES[fighter].passive.id;
     const next = Math.min(SUPER_MAX, previous + amount * (trainingMode ? 3 : 1) * (fighterPassive === "prismCharge" ? 1.5 : 1));
@@ -1569,8 +1598,6 @@ function Home() {
       const snapshot = gameRef.current;
       if (snapshot.phase !== "fight" || pausedRef.current) return;
       const inputLevel = requestedLevel;
-      const strongNormal = requestedLevel > 0 && HEAVY_NORMAL_FIGHTERS.has(side === "player" ? selected : opponent);
-      if (strongNormal) { normalMove = requestedLevel === 1 ? "punch" : "kick"; requestedLevel = 0; }
       // A full meter turns special 2 into the SUPER. The CPU also has to wait
       // between specials so it can't spam them every half second.
       const superReady = requestedLevel === 2 && superMeterRef.current[side] >= SUPER_MAX;
@@ -1592,7 +1619,7 @@ function Home() {
         const alternatingNormal = inputLevel === 0 && !airborne && (ownAction === "punch" || ownAction === "kick") && ownAction !== normalMove;
         const inputWindow = alternatingNormal ? NORMAL_LINK_BUFFER_MS : ATTACK_BUFFER_MS;
         if ((ownAction === "punch" || ownAction === "kick" || ownAction === "special") && cooldownRef.current[side] - now <= inputWindow && !guardHeldRef.current[side]) {
-          queuedAttackRef.current[side] = { level: strongNormal ? inputLevel : level, normalMove, ready: false };
+          queuedAttackRef.current[side] = { level, normalMove, ready: false };
         }
         return;
       }
@@ -1609,12 +1636,13 @@ function Home() {
       const targetPassive = FIGHTER_PROFILES[targetFighter].passive.id;
       const specialMove = level > 0 ? specialFor(fighter, level as Exclude<AttackLevel, 0>) : null;
       const isSuper = superReady && !cpuSpecialLocked;
-      const attackVariant = level === 0 ? (strongNormal ? 3 : ((comboCountRef.current[side] % 3) + 1)) as Exclude<AttackVariant, 0> : 0;
-      const comboFinisher = level === 0 && attackVariant === 3 && !strongNormal;
+      const attackVariant = level === 0 ? ((comboCountRef.current[side] % 3) + 1) as Exclude<AttackVariant, 0> : 0;
+      const comboFinisher = level === 0 && attackVariant === 3;
       // Keep close-combat frames on screen long enough for the punch/kick to be
       // unmistakable, including on touch screens that render a little slower.
 
       const distance = Math.abs(snapshot.playerX - snapshot.cpuX);
+      const equipment = equipmentStrike(specialMove);
       const specialRange = fighterAttackRange(specialMove, normalMove, airborne) + (isSuper ? 18 : 0);
       const castOrigin = side === "player" ? snapshot.playerX : snapshot.cpuX;
       const castTarget = side === "player" ? snapshot.cpuX : snapshot.playerX;
@@ -1628,7 +1656,7 @@ function Home() {
             : ATTACK_DAMAGE.punch;
       const comboBonus = level === 0 ? Math.min(3, Math.floor(comboCountRef.current[side] / 2)) : 0;
       const crownPower = (progress.crowns ?? 0) >= 3 ? 1 : 0;
-      const rawDamage = baseDamage + crownPower + comboBonus + (comboFinisher || strongNormal ? 2 : 0) + (airborne ? (level > 0 ? 2 : 1) : 0);
+      const rawDamage = baseDamage + crownPower + comboBonus + (comboFinisher ? 2 : 0) + (airborne ? (level > 0 ? 2 : 1) : 0);
       const cpuScale = side === "cpu" && battleMode === "cpu" ? CPU_DAMAGE_SCALE[difficulty] : 1;
       const fighterScale = powerMultiplier(fighter) * defenseMultiplier(targetFighter) * balanceFactor(fighter, "power") / balanceFactor(targetFighter, "defense");
       const superMove = SUPER_MOVES[fighter];
@@ -1655,6 +1683,8 @@ function Home() {
       cooldownRef.current[side] = now + actionDuration;
       // Normals connect sooner than before so the controls feel snappy.
       const impactDelay = Math.round(actionDuration * (isSuper ? .62 : fighter === "xuso" && level > 0 ? (level === 2 ? .51 : .44) : fighter === "tonimassama" && level > 0 ? (level === 2 ? .56 : .68) : level > 0 ? .38 : extendedNewKick ? .4 : normalMove === "punch" ? .34 : .42));
+      const equipmentTarget = equipment?.travel
+        ? equipmentStrikePath(castOrigin, castTarget, attackDirection, specialRange) : null;
       // Attacking from a crouch: a low jab that reaches crouching rivals, or a sweep that trips them.
       const isLowAttack = level === 0 && !airborne && (ownAction === "crouch" || crouchHeldRef.current[side]);
       const isKnockdownAttack = level === 2 || comboFinisher || (isLowAttack && normalMove === "kick");
@@ -1704,7 +1734,7 @@ function Home() {
         if (side === "player") {
           next.playerAction = attackerAction;
           next.playerMove = specialMove;
-          next.playerCast = specialMove ? { origin: snapshot.playerX, target: snapshot.cpuX, airborne } : undefined;
+          next.playerCast = specialMove ? { origin: snapshot.playerX, target: equipmentTarget ?? snapshot.cpuX, airborne, superAttack: isSuper } : undefined;
           next.playerAttackDirection = attackDirection;
           next.playerAttackVariant = attackVariant;
           next.playerPosePhase = 0;
@@ -1717,7 +1747,7 @@ function Home() {
         } else {
           next.cpuAction = attackerAction;
           next.cpuMove = specialMove;
-          next.cpuCast = specialMove ? { origin: snapshot.cpuX, target: snapshot.playerX, airborne } : undefined;
+          next.cpuCast = specialMove ? { origin: snapshot.cpuX, target: equipmentTarget ?? snapshot.playerX, airborne, superAttack: isSuper } : undefined;
           next.cpuAttackDirection = attackDirection;
           next.cpuAttackVariant = attackVariant;
           next.cpuPosePhase = 0;
@@ -1758,8 +1788,9 @@ function Home() {
         });
       };
       later(() => setPosePhase(1), Math.max(65, Math.round(actionDuration * 0.14)));
-      later(() => setPosePhase(2), level === 0 ? impactDelay : Math.max(145, Math.round(actionDuration * 0.34)));
-      later(() => setPosePhase(3), Math.max(245, Math.round(actionDuration * 0.58)));
+      later(() => setPosePhase(2), level === 0 || equipment ? impactDelay : Math.max(145, Math.round(actionDuration * 0.34)));
+      const followThrough = Math.max(245, Math.round(actionDuration * .58), equipment ? impactDelay + 90 : 0);
+      later(() => setPosePhase(3), followThrough);
       later(() => setPosePhase(4), Math.max(330, Math.round(actionDuration * 0.82)));
 
       later(() => {
@@ -1781,10 +1812,13 @@ function Home() {
             side === "player" ? snapshot.cpuX : snapshot.playerX,
             targetX, attackDirection, spookyMove,
           );
+          const lowEquipment = specialMove === "scytheSweep" || specialMove === "bulldogCharge" || specialMove === "bulldogBite";
+          const targetAirborne = targetSide === "cpu" ? impactSnapshot.cpuAirborne : impactSnapshot.playerAirborne;
+          const jumpedOver = lowEquipment && !airborne && targetAirborne;
           const contact = combatContact({
-            inFront: !DOWNED_ACTIONS.has(liveTargetAction) && (spookyMove ? Boolean(spookyHit) : targetIsInFront),
-            distance: spookyMove ? 0 : weaponEnd === null ? liveDistance : Math.abs(targetX - castOrigin),
-            range: weaponEnd === null ? specialRange : Math.abs(weaponEnd - castOrigin),
+            inFront: !jumpedOver && !DOWNED_ACTIONS.has(liveTargetAction) && (spookyMove ? Boolean(spookyHit) : targetIsInFront),
+            distance: spookyMove ? 0 : equipmentTarget !== null ? Math.abs(targetX - equipmentTarget) : weaponEnd === null ? liveDistance : Math.abs(targetX - castOrigin),
+            range: equipmentTarget !== null ? (specialMove === "bottleThrow" ? 3.5 : 6) : weaponEnd === null ? specialRange : Math.abs(weaponEnd - castOrigin),
             evading: Date.now() < evadeUntilRef.current[targetSide],
             crouching: liveTargetAction === "crouch",
             normalPunch: level === 0 && normalMove === "punch" && !isLowAttack,
@@ -1887,7 +1921,7 @@ function Home() {
           }
           if (!targetGuarded) {
             registerCombo(side);
-            canLink = level === 0 && !airborne && !strongNormal && !armored && !isKnockdownAttack;
+            canLink = level === 0 && !airborne && !armored && !isKnockdownAttack;
           }
           else {
             comboCountRef.current[side] = 0;
@@ -1973,7 +2007,7 @@ function Home() {
         if (queued) queued.ready = true;
       };
       later(finishAttack, actionDuration);
-      if (level === 0 && !airborne && !isKnockdownAttack && !strongNormal) {
+      if (level === 0 && !airborne && !isKnockdownAttack) {
         // Only a clean, grounded hit can link into the other normal attack.
         // Keep the startup, contact and recoil poses before accepting the link.
         later(() => {
@@ -3703,7 +3737,7 @@ function Home() {
                       <small>MOVIMIENTOS DESTACADOS</small>
                       <span><kbd className="key-k">K</kbd>{FIGHTERS[shown].specialOne}</span>
                       <span><kbd className="key-l">L</kbd>{FIGHTERS[shown].specialTwo}</span>
-                      {!HEAVY_NORMAL_FIGHTERS.has(shown) && <span><kbd className="key-super">★</kbd>SUPER · {SUPER_MOVES[shown].name}</span>}
+                      <span><kbd className="key-super">★</kbd>SUPER · {SUPER_MOVES[shown].name}</span>
                       <span><kbd className="key-throw">S+J</kbd>AGARRE</span>
                     </div>
                   </div>
@@ -3790,7 +3824,7 @@ function Home() {
                   <b>PUÑO / PATADA</b><span>Alterna ambos golpes tras acertar para encadenarlos más rápido</span>
                   <b>{playerData.specialOne}</b><span>Sin recarga · ESPECIAL 1</span>
                   <b>{playerData.specialTwo}</b><span>Sin recarga · ESPECIAL 2</span>
-                  {!HEAVY_NORMAL_FIGHTERS.has(selected) && <><b>SUPER · {SUPER_MOVES[selected].name}</b><span>{SUPER_MOVES[selected].description}. Llena la barra SUPER golpeando y recibiendo golpes; con la barra llena, ESPECIAL 2 lo lanza</span></>}
+                  <b>SUPER · {SUPER_MOVES[selected].name}</b><span>{SUPER_MOVES[selected].description}. Llena la barra SUPER golpeando y recibiendo golpes; con la barra llena, ESPECIAL 2 lo lanza</span>
                   <b>BARRIDA / PUÑO BAJO</b><span>Agáchate y pulsa patada para tirar al rival al suelo, o puño para golpear a un rival agachado</span>
                   <b>AGARRE</b><span>Mantén bloqueo y pulsa puño cerca del rival: rompe su guardia y lo tira al suelo</span>
                   <b>HABILIDAD · {FIGHTER_PROFILES[selected].passive.name}</b><span>{FIGHTER_PROFILES[selected].passive.description}</span>
@@ -3914,7 +3948,7 @@ function Home() {
               <li><kbd>J</kbd> PUÑO <kbd>H</kbd> PATADA</li>
               <li><kbd>K</kbd> {playerData.specialOne}</li>
               <li><kbd>L</kbd> {playerData.specialTwo}</li>
-              {!HEAVY_NORMAL_FIGHTERS.has(selected) && <li><kbd>L</kbd> CON BARRA LLENA · SUPER {SUPER_ANIM[selected]?.name ?? SUPER_MOVES[selected].name}</li>}
+              <li><kbd>L</kbd> CON BARRA LLENA · SUPER {SUPER_ANIM[selected]?.name ?? SUPER_MOVES[selected].name}</li>
               <li><kbd>S + J</kbd> AGARRE <kbd>C + H</kbd> BARRIDA <kbd>C + J</kbd> PUÑO BAJO</li>
               <li><kbd>S + A/D</kbd> ESQUIVA <kbd>A/D ×2</kbd> DASH <kbd>W</kbd> SALTO</li>
               <li className="pause-passive"><b>{FIGHTER_PROFILES[selected].passive.name}</b> · {FIGHTER_PROFILES[selected].passive.description}</li>
@@ -4096,7 +4130,7 @@ function Home() {
               <div><kbd>J</kbd><span>PUÑO</span></div>
               <div><kbd>H</kbd><span>PATADA</span></div>
               <div><kbd>K</kbd><span>{SHORT_SPECIALS[selected][0]}</span></div>
-              <div><kbd>L</kbd><span>{SHORT_SPECIALS[selected][1]}{!HEAVY_NORMAL_FIGHTERS.has(selected) && ' · SUPER CON BARRA LLENA'}</span></div>
+              <div><kbd>L</kbd><span>{SHORT_SPECIALS[selected][1]} · SUPER CON BARRA LLENA</span></div>
               <div><kbd>S + A/D</kbd><span>BLOQUEAR · ESQUIVAR</span></div>
               <div><kbd>S + J</kbd><span>AGARRE</span></div>
             </>

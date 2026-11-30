@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { advanceCombatStride, advanceWalkPhase, attackFacesTarget, clampFighterStep, combatApproachGap, combatContact, directionToOpponent, fighterAttackRange, weaponEndpoint, visibleFighterBounds } from "../app/combat-contact.mjs";
+import { advanceCombatStride, advanceWalkPhase, attackFacesTarget, clampFighterStep, combatApproachGap, combatContact, directionToOpponent, equipmentStrikePath, fighterAttackRange, weaponEndpoint, visibleFighterBounds } from "../app/combat-contact.mjs";
 
 const base = { inFront: true, distance: 12, range: 19, evading: false, crouching: false, normalPunch: true };
 test("only attacks in reach and facing the opponent connect", () => {
@@ -107,4 +107,14 @@ test("weapon art stops at its contact limit on either side of the arena", () => 
     assert.equal(weaponEndpoint(move, 10, 89, true), 10 + reach + 7);
   }
   assert.equal(weaponEndpoint("shield", 10, 89, false), null);
+});
+
+
+test("the bulldog and bottle stop at their reach and never travel behind the caster", () => {
+  const bulldogReach = fighterAttackRange("bulldogCharge", "punch");
+  const bottleReach = fighterAttackRange("bottleThrow", "punch");
+  assert.equal(equipmentStrikePath(12, 88, "toward-right", bulldogReach), 57);
+  assert.equal(equipmentStrikePath(93, 7, "toward-left", bottleReach), 31);
+  assert.equal(equipmentStrikePath(60, 40, "toward-right", bottleReach), 60);
+  assert.equal(equipmentStrikePath(38, 56, "toward-right", bottleReach), 56);
 });

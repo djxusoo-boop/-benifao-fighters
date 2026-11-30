@@ -223,3 +223,103 @@
   right: -3%;
   transform: scaleX(-1);
 }
+
+/* These moves reuse the prepared wind-up, extension and recovery drawings. */
+#game .fighter.motion-rig.angerfist.special:is(.pose-phase-0,.pose-phase-1) .fighter-pose .fighter-art { background-image:url("/assets/new-fighters/angerfist-draft/combat-06.png")!important; }
+#game .fighter.motion-rig.angerfist.special:is(.pose-phase-2,.pose-phase-3) .fighter-pose .fighter-art { background-image:url("/assets/new-fighters/angerfist-draft/combat-07.png")!important; }
+#game .fighter.motion-rig.angerfist.special.pose-phase-4 .fighter-pose .fighter-art { background-image:url("/assets/new-fighters/angerfist-draft/combat-08.png")!important; }
+#game .fighter.motion-rig.mad-dog.special:is(.pose-phase-0,.pose-phase-1) .fighter-pose .fighter-art { background-image:url("/assets/new-fighters/mad-dog-cap-v1/combat-04.png")!important; }
+#game .fighter.motion-rig.mad-dog.special:is(.pose-phase-2,.pose-phase-3) .fighter-pose .fighter-art { background-image:url("/assets/new-fighters/mad-dog-cap-v1/combat-05.png")!important; }
+#game .fighter.motion-rig.mad-dog.special.pose-phase-4 .fighter-pose .fighter-art { background-image:url("/assets/new-fighters/mad-dog-cap-v1/combat-06.png")!important; }
+#game .fighter.motion-rig.dalmau.special:is(.pose-phase-0,.pose-phase-1) .fighter-pose .fighter-art { background-image:url("/assets/new-fighters/dalmau-draft/combat-06.png")!important; }
+#game .fighter.motion-rig.dalmau.special:is(.pose-phase-2,.pose-phase-3) .fighter-pose .fighter-art { background-image:url("/assets/new-fighters/dalmau-draft/combat-07.png")!important; }
+#game .fighter.motion-rig.dalmau.special.pose-phase-4 .fighter-pose .fighter-art { background-image:url("/assets/new-fighters/dalmau-draft/combat-08.png")!important; }
+
+.arena .fighter.motion-rig.mad-dog.special::after { display: none; }
+
+.arena .fighter.motion-rig.angerfist.special .fighter-pose::before,
+.arena .fighter.motion-rig.dalmau.bottleStrike .fighter-pose::after {
+  content: "";
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  background: var(--fighter-equipment) left bottom / contain no-repeat;
+}
+.arena .fighter.motion-rig.angerfist.face-left.special .fighter-pose::before { background-position: right bottom; }
+.arena .fighter.motion-rig.angerfist.special .fighter-pose::before {
+  transform-origin: 13% 56%;
+  transform: scaleX(var(--weapon-facing, 1)) rotate(-12deg);
+}
+.arena .fighter.motion-rig.angerfist.face-left.special .fighter-pose::before {
+  --weapon-facing: -1;
+  transform-origin: 87% 56%;
+}
+.arena .fighter.motion-rig.angerfist.special:is(.pose-phase-2,.pose-phase-3) .fighter-pose::before {
+  left: 86%;
+  top: -16%;
+  transform: scaleX(var(--weapon-facing, 1)) rotate(52deg);
+}
+.arena .fighter.motion-rig.angerfist.face-left.special:is(.pose-phase-2,.pose-phase-3) .fighter-pose::before {
+  left: auto;
+  right: 86%;
+}
+.arena .fighter.motion-rig.angerfist.scytheSweep:is(.pose-phase-2,.pose-phase-3) .fighter-pose::before {
+  transform: scaleX(var(--weapon-facing, 1)) rotate(84deg);
+}
+.arena .fighter.motion-rig.dalmau.bottleStrike:is(.pose-phase-2,.pose-phase-3) .fighter-pose::after {
+  top: 27%;
+  left: 93%;
+  height: 25%;
+  transform-origin: 50% 10%;
+  transform: rotate(-44deg);
+}
+.arena .fighter.motion-rig.dalmau.bottleStrike.face-left:is(.pose-phase-2,.pose-phase-3) .fighter-pose::after {
+  left: auto;
+  right: 93%;
+  transform: rotate(44deg);
+}
+
+.equipment-fx .equipment-flight {
+  position: absolute;
+  width: clamp(54px, 11%, 142px);
+  bottom: 12%;
+  z-index: 2;
+  left: var(--equipment-end);
+  transform: translateX(-50%);
+  animation: equipment-flight var(--equipment-flight) ease-in-out both;
+}
+.equipment-flight img { display:block; width:100%; height:auto; filter:drop-shadow(0 5px 4px #000b); }
+.equipment-bulldogCharge .equipment-flight { --equipment-lift: -6%; }
+.equipment-bulldogBite .equipment-flight { --equipment-lift: -30%; }
+.equipment-fx.toward-left .equipment-dog img { transform: scaleX(-1); }
+.equipment-fx.returning .equipment-dog { animation: equipment-return 250ms ease-in-out both; }
+.equipment-fx.toward-right.returning .equipment-dog img { transform: scaleX(-1); }
+.equipment-fx.toward-left.returning .equipment-dog img { transform: none; }
+.equipment-fx .equipment-bottle { width: clamp(22px, 4%, 54px); bottom: 43%; }
+.equipment-fx.returning .equipment-bottle { animation: equipment-fade 180ms ease-out both; }
+.equipment-fx .equipment-sweep {
+  position: absolute;
+  opacity: 0;
+  height: clamp(16px, 5%, 48px);
+  border-radius: 50%;
+  border-bottom: 3px solid var(--fx-color);
+  filter: drop-shadow(0 0 5px var(--fx-color));
+  animation: equipment-arc 260ms var(--equipment-flight) ease-out both;
+}
+@keyframes equipment-flight {
+  0% { left: var(--equipment-start); transform: translateX(-50%) scale(.94); }
+  62% { transform: translate(-50%,var(--equipment-lift, -35%)) scale(1.06,.94); }
+  100% { left: var(--equipment-end); transform: translateX(-50%); }
+}
+@keyframes equipment-return {
+  from { left: var(--equipment-end); }
+  to { left: var(--equipment-start); }
+}
+@keyframes equipment-fade {
+  from { opacity: 1; }
+  to { opacity: 0; transform: translate(-50%, 40%) scale(.68); }
+}
+@keyframes equipment-arc {
+  from { opacity: .95; }
+  to { opacity: 0; transform: translateY(25%); }
+}

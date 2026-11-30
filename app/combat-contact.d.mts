@@ -24,3 +24,8 @@ export function advanceCombatStride(input: {
 }): { velocity: number; held: number; distance: number };
 export function advanceWalkPhase(phase: number, signedTravel: number): number;
 export function weaponEndpoint(move: string | null, origin: number, target: number, airborne: boolean): number | null;
+
+export type EquipmentStrikeName = "scytheCut" | "scytheSweep" | "bulldogCharge" | "bulldogBite" | "bottleStrike" | "bottleThrow";
+export const EQUIPMENT_STRIKES: Record<EquipmentStrikeName, { reach: number; travel: boolean }>;
+export function equipmentStrike(move: string | null): { reach: number; travel: boolean } | null;
+export function equipmentStrikePath(origin: number, target: number, direction: "toward-right" | "toward-left", reach: number): number;
