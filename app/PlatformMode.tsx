@@ -54,7 +54,7 @@ type Enemy = Rect & {
   clone?: FighterId;
 };
 type Spark = { x: number; y: number; vx: number; vy: number; life: number; color: string; size: number };
-type Projectile = { x: number; y: number; vx: number; vy: number; rotation: number; size: number; expiresAt?: number; hitEnemies?: Set<Enemy>; kind: AdventureEquipment | "bottle" | "microphone" | "mushroom" | "ear" | "bag" | "money" | "vinyl" | "speaker" | "fish" | "venom" | "shield" | "staff" | "anchor" | "chain" | "jager" | "amber" | "scepter" | "artichokes" | "dog" | "hoe" | "flag" | "flagSweep" | "pistol" | "peineta" | "machete" | "leaves" | "prism" };
+type Projectile = { x: number; y: number; vx: number; vy: number; rotation: number; size: number; expiresAt?: number; struck?: boolean; hitEnemies?: Set<Enemy>; kind: AdventureEquipment | "bottle" | "microphone" | "mushroom" | "ear" | "bag" | "money" | "vinyl" | "speaker" | "fish" | "venom" | "shield" | "staff" | "anchor" | "chain" | "jager" | "amber" | "scepter" | "artichokes" | "dog" | "hoe" | "flag" | "flagSweep" | "pistol" | "peineta" | "machete" | "leaves" | "prism" };
 type MonsterShot = { x: number; y: number; vx: number; vy: number; life: number; size: number; color: string; kind: "spray" | "pulse" | "drop" | "waterBottle" };
 type ImpactText = { x: number; y: number; text: string; color: string; life: number };
 type EnemyBlueprint = { x: number; minX: number; maxX: number; vx: number; kind: EnemyKind; y?: number; hp?: number; bossStyle?: BossStyle };
@@ -1703,6 +1703,7 @@ export default function PlatformMode({ fighter, fighterName, soundOn, difficulty
           projectile.x = -9999;
           return;
         }
+        if (projectile.struck) return;
         const previousY = projectile.y;
         projectile.x += projectile.vx * dt;
         projectile.y += projectile.vy * dt;
@@ -1729,7 +1730,10 @@ export default function PlatformMode({ fighter, fighterName, soundOn, difficulty
         }
         for (const enemy of enemies) {
           if (enemy.state !== "bottle" || projectile.hitEnemies?.has(enemy) || !overlaps(projectileRect, enemy)) continue;
-          if (projectile.hitEnemies) projectile.hitEnemies.add(enemy);
+          if (projectile.kind === "bulldog") {
+            projectile.struck = true;
+            projectile.expiresAt = now + 170;
+          } else if (projectile.hitEnemies) projectile.hitEnemies.add(enemy);
           else projectile.x = -9999;
           enemy.hp -= projectile.expiresAt !== undefined ? 3 : projectile.kind === "mushroom" || projectile.kind === "ear" ? 2 : 1;
           if (enemy.kind === "boss" || enemy.kind === "miniboss" || enemy.clone) enemy.hitUntil = now + 420;
@@ -2267,8 +2271,9 @@ export default function PlatformMode({ fighter, fighterName, soundOn, difficulty
         context.rotate(projectile.rotation);
         context.shadowColor = projectile.kind === "bottle" || projectile.kind === "mushroom" ? "#ff9b35" : "#ff4f9b";
         context.shadowBlur = 16;
-        drawImageContained(images[`weapon-${projectile.kind}`], -projectile.size / 2, -projectile.size / 2, projectile.size, projectile.size,
-          (projectile.kind === "bulldog" || projectile.kind === "scythe") && projectile.vx < 0);
+        const flip = (projectile.kind === "bulldog" || projectile.kind === "scythe") && projectile.vx < 0;
+        const alpha = projectile.struck && projectile.expiresAt !== undefined ? clamp((projectile.expiresAt - now) / 90, 0, 1) : 1;
+        drawImageContained(images[`weapon-${projectile.kind}`], -projectile.size / 2, -projectile.size / 2, projectile.size, projectile.size, flip, alpha);
         context.restore();
       });
 
