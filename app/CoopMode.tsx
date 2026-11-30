@@ -5,6 +5,7 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import Image from "next/image";
 import ArcadeCrowd from "./ArcadeCrowd";
 import FighterWalkLayers from "./FighterWalkLayers";
+import { ADVENTURE_EQUIPMENT, adventureEquipment, type AdventureEquipment } from "./adventure-equipment";
 import TouchStick, { type StickIntent } from "./TouchStick";
 import { preloadCoopFrames } from "./coop-preload";
 import { RANGED_ATTACK_LABELS as ATTACK_LABELS } from "./fighter-profiles";
@@ -50,7 +51,7 @@ type Pickup = { id: number; x: number; kind: "health" | "sync"; expires: number 
 type Projectile = {
   id: number;
   owner: PlayerSlot;
-  kind: "bottle" | "microphone" | "mushroom" | "ear" | "bag" | "money" | "vinyl" | "speaker" | "fish" | "venom" | "shield" | "staff" | "anchor" | "chain" | "jager" | "amber" | "scepter" | "artichokes" | "dog" | "hoe" | "flag" | "flagSweep" | "pistol" | "peineta" | "prism" | "machete" | "leaves" | "combo" | "impact" | "burst";
+  kind: AdventureEquipment | "bottle" | "microphone" | "mushroom" | "ear" | "bag" | "money" | "vinyl" | "speaker" | "fish" | "venom" | "shield" | "staff" | "anchor" | "chain" | "jager" | "amber" | "scepter" | "artichokes" | "dog" | "hoe" | "flag" | "flagSweep" | "pistol" | "peineta" | "prism" | "machete" | "leaves" | "combo" | "impact" | "burst";
   from: number;
   to: number;
   delay: number;
@@ -194,6 +195,10 @@ export default function CoopMode({ playerOne, playerTwo, aiPlayerTwo = false, so
   // Load both heroes' frames now, then the shadow clones' in the background.
   useEffect(() => {
     preloadCoopFrames([playerOne, playerTwo]);
+    for (const fighter of new Set([playerOne, playerTwo])) {
+      const equipment = adventureEquipment(fighter);
+      if (equipment) new window.Image().src = ADVENTURE_EQUIPMENT[equipment].asset;
+    }
   }, [playerOne, playerTwo]);
   useEffect(() => { playersRef.current = players; }, [players]);
   useEffect(() => { enemiesRef.current = enemies; }, [enemies]);
@@ -427,6 +432,31 @@ export default function CoopMode({ playerOne, playerTwo, aiPlayerTwo = false, so
     if (!sorted.length) return;
     cooldownRef.current[slot] = now + (special ? 820 : 420);
     setAction(slot, special ? "special" : "fire", special ? 820 : 420, sorted[0].x < player.x ? "face-left" : "face-right");
+    const equipment = special ? adventureEquipment(fighter) : undefined;
+    if (equipment) {
+      const gear = ADVENTURE_EQUIPMENT[equipment];
+      const target = sorted[0];
+      const direction = target.x < player.x ? -1 : 1;
+      const distance = Math.abs(target.x - player.x);
+      const to = clamp(player.x + direction * (equipment === "scythe" ? gear.reach : Math.min(gear.reach, distance)), 0, 100);
+      const travel = clamp(Math.abs(to - player.x) * 7, 155, 440);
+      const delay = 180;
+      addProjectile({ owner: slot, kind: equipment, from: player.x, to, delay, high: player.airborne, duration: travel, color: gear.color }, travel + 120);
+      if (equipment === "scythe") {
+        later(() => {
+          for (const enemy of enemiesRef.current) {
+            const offset = (enemy.x - player.x) * direction;
+            if (offset >= 0 && offset <= gear.reach) damageEnemy(enemy.id, 38, slot);
+          }
+        }, delay + travel * .72);
+      } else if (distance <= gear.reach) later(() => {
+        const live = enemiesRef.current.find(enemy => enemy.id === target.id);
+        if (live && Math.abs(live.x - to) <= 7) damageEnemy(target.id, 30, slot);
+      }, delay + travel);
+      setSync(value => clamp(value + 10, 0, 100));
+      beep(equipment === "scythe" ? 290 : 210, .14, "triangle");
+      return;
+    }
     const count = special ? 4 : 3;
     const kind: Projectile["kind"] = special
       ? fighter === "nova" ? "prism" : fighter === "estefy" ? "leaves" : fighter === "cesaret" ? "fish" : fighter === "borja" ? "venom" : fighter === "bacora" ? "staff" : fighter === "bonviure" ? "chain" : fighter === "elchica" ? "amber" : fighter === "ogalla" ? "artichokes" : fighter === "xuso" ? "dog" : fighter === "bomba" ? "hoe" : fighter === "rafeta" ? "flagSweep" : fighter === "tonimassama" ? "peineta" : fighter === "maletilla" ? "mushroom" : fighter === "vanessa" ? "ear" : fighter === "josevictor" ? "money" : "speaker"
@@ -884,6 +914,12 @@ export default function CoopMode({ playerOne, playerTwo, aiPlayerTwo = false, so
         if (projectile.kind === "burst") return <span className={`coop-burst ${projectile.high ? "boss" : ""}`} key={projectile.id} style={{ left: `${projectile.from}%` }}>BOOM!</span>;
         if (projectile.kind === "impact") return <span className={`coop-ki-impact ${projectile.high ? "boss" : ""}`} key={projectile.id} style={{ left: `${projectile.from}%`, "--ki": projectile.color ?? "#ffd84d" } as CSSProperties}><i /><i /><i /></span>;
         if (projectile.kind === "combo") return <span className={`coop-combo-wave ${projectile.high ? "high" : ""}`} key={projectile.id} style={style}>♫★</span>;
+        if (projectile.kind === "scythe" || projectile.kind === "bulldog" || projectile.kind === "whiskey") {
+          const gear = ADVENTURE_EQUIPMENT[projectile.kind];
+          return <span key={projectile.id} className={`coop-equipment-shot ${projectile.kind} ${projectile.to < projectile.from ? "toward-left" : "toward-right"} ${projectile.high ? "high" : ""}`} style={{ ...style, "--ki": gear.color } as CSSProperties} aria-hidden="true">
+            <Image src={gear.asset} width={gear.width} height={gear.height} unoptimized alt="" />
+          </span>;
+        }
         // Ki blasts: a glowing ball with the hero's object inside and a trail behind it.
         const kiStyle = { ...style, "--ki": projectile.color ?? "#ffd84d" } as CSSProperties;
         if (projectile.special) {

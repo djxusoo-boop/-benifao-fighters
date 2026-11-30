@@ -6,6 +6,7 @@ import ArcadeCrowd, { type CrowdCue } from "./ArcadeCrowd";
 import TouchStick from "./TouchStick";
 import { trackHeldPointer } from "./touch-joystick.mjs";
 import { canvasResolutionScale } from "./mobile-resources.mjs";
+import { ADVENTURE_EQUIPMENT, adventureEquipment, type AdventureEquipment } from "./adventure-equipment";
 import { RANGED_ATTACK_LABELS } from "./fighter-profiles";
 
 type FighterId = "maletilla" | "vanessa" | "josevictor" | "cristian" | "cesaret" | "borja" | "bacora" | "bonviure" | "elchica" | "ogalla" | "xuso" | "bomba" | "rafeta" | "tonimassama" | "nova" | "estefy" | "mad-dog" | "angerfist" | "dalmau";
@@ -53,7 +54,7 @@ type Enemy = Rect & {
   clone?: FighterId;
 };
 type Spark = { x: number; y: number; vx: number; vy: number; life: number; color: string; size: number };
-type Projectile = { x: number; y: number; vx: number; vy: number; rotation: number; size: number; kind: "bottle" | "microphone" | "mushroom" | "ear" | "bag" | "money" | "vinyl" | "speaker" | "fish" | "venom" | "shield" | "staff" | "anchor" | "chain" | "jager" | "amber" | "scepter" | "artichokes" | "dog" | "hoe" | "flag" | "flagSweep" | "pistol" | "peineta" | "machete" | "leaves" | "prism" };
+type Projectile = { x: number; y: number; vx: number; vy: number; rotation: number; size: number; expiresAt?: number; hitEnemies?: Set<Enemy>; kind: AdventureEquipment | "bottle" | "microphone" | "mushroom" | "ear" | "bag" | "money" | "vinyl" | "speaker" | "fish" | "venom" | "shield" | "staff" | "anchor" | "chain" | "jager" | "amber" | "scepter" | "artichokes" | "dog" | "hoe" | "flag" | "flagSweep" | "pistol" | "peineta" | "machete" | "leaves" | "prism" };
 type MonsterShot = { x: number; y: number; vx: number; vy: number; life: number; size: number; color: string; kind: "spray" | "pulse" | "drop" | "waterBottle" };
 type ImpactText = { x: number; y: number; text: string; color: string; life: number };
 type EnemyBlueprint = { x: number; minX: number; maxX: number; vx: number; kind: EnemyKind; y?: number; hp?: number; bossStyle?: BossStyle };
@@ -101,9 +102,9 @@ const ATTACK_CALLOUTS: Record<FighterId, readonly [string, string]> = {
   tonimassama: ["DISPARO DORADO", "PEINETAS VOLADORAS"],
   nova: ["RÁFAGA PRISMÁTICA", "LÁSER ARCOÍRIS"],
   estefy: ["MACHETAZO", "TORMENTA DE HOJAS"],
-  "mad-dog": ["DISPARO", "RÁFAGA"],
-  angerfist: ["DISPARO", "RÁFAGA"],
-  dalmau: ["DISPARO", "RÁFAGA"],
+  "mad-dog": ["DISPARO", "MORDISCO DEL BULLDOG"],
+  angerfist: ["DISPARO", "BARRIDO DE GUADAÑA"],
+  dalmau: ["DISPARO", "BOTELLA AL VUELO"],
 };
 
 const WORLD_HEIGHT = 720;
@@ -801,6 +802,8 @@ export default function PlatformMode({ fighter, fighterName, soundOn, difficulty
     loadImage("weapon-hoe", "/assets/new-fighters/hoe.svg");
     loadImage("weapon-flag", "/assets/new-fighters/rafeta-flag.svg");
     loadImage("weapon-flagSweep", "/assets/new-fighters/rafeta-flag.svg");
+    const equipmentKind = adventureEquipment(fighter);
+    if (equipmentKind) loadImage(`weapon-${equipmentKind}`, ADVENTURE_EQUIPMENT[equipmentKind].asset);
     loadImage("weapon-pistol", "/assets/new-fighters/tonimassama-bullet.svg");
     loadImage("weapon-peineta", "/assets/new-fighters/tonimassama-peineta-logo.webp");
     loadImage("weapon-machete", "/assets/new-fighters/estefy/machete-arco.webp");
@@ -1100,7 +1103,22 @@ export default function PlatformMode({ fighter, fighterName, soundOn, difficulty
       const direction = player.facing;
       const startX = player.x + player.width / 2 + direction * 28;
       const startY = player.y + 36;
-      if (fighter === "cesaret" || fighter === "borja" || fighter === "bacora" || fighter === "bonviure" || fighter === "elchica" || fighter === "ogalla" || fighter === "xuso" || fighter === "bomba" || fighter === "rafeta" || fighter === "tonimassama") {
+      if (level === 2 && equipmentKind) {
+        const gear = ADVENTURE_EQUIPMENT[equipmentKind];
+        const shortSwing = equipmentKind === "scythe";
+        projectiles.push({
+          x: startX,
+          y: equipmentKind === "bulldog" ? player.y + player.height - gear.size * .36 : startY,
+          vx: direction * gear.speed,
+          vy: equipmentKind === "whiskey" ? -190 : 0,
+          rotation: shortSwing ? direction * .65 : 0,
+          size: gear.size,
+          kind: equipmentKind,
+          expiresAt: now + (shortSwing ? 325 : equipmentKind === "bulldog" ? 860 : 1030),
+          hitEnemies: shortSwing ? new Set() : undefined,
+        });
+        playTone(shortSwing ? 285 : 205, 0.14, "triangle");
+      } else if (fighter === "cesaret" || fighter === "borja" || fighter === "bacora" || fighter === "bonviure" || fighter === "elchica" || fighter === "ogalla" || fighter === "xuso" || fighter === "bomba" || fighter === "rafeta" || fighter === "tonimassama") {
         const kind: Projectile["kind"] = fighter === "cesaret" ? "fish" : fighter === "borja" ? "venom" : fighter === "bacora" ? level === 2 ? "staff" : "shield" : fighter === "bonviure" ? level === 2 ? "chain" : "anchor" : fighter === "elchica" ? level === 2 ? "amber" : "jager" : fighter === "ogalla" ? level === 2 ? "artichokes" : "scepter" : fighter === "xuso" ? "dog" : fighter === "bomba" ? "hoe" : fighter === "rafeta" ? level === 2 ? "flagSweep" : "flag" : level === 2 ? "peineta" : "pistol";
         const spreads = fighter === "rafeta" || fighter === "tonimassama" && level === 1 ? [0] : level === 2 ? [-130, -40, 40, 130] : [-60, 0, 60];
         const projectileSize = fighter === "rafeta" ? level === 2 ? 126 : 102 : fighter === "tonimassama" ? level === 2 ? 62 : 42 : kind === "scepter" ? 70 : kind === "artichokes" ? 58 : 64;
@@ -1681,10 +1699,27 @@ export default function PlatformMode({ fighter, fighterName, soundOn, difficulty
       });
 
       projectiles.forEach((projectile) => {
+        if (projectile.expiresAt !== undefined && projectile.expiresAt <= now) {
+          projectile.x = -9999;
+          return;
+        }
+        const previousY = projectile.y;
         projectile.x += projectile.vx * dt;
         projectile.y += projectile.vy * dt;
-      projectile.vy += (projectile.kind === "bottle" || projectile.kind === "jager" ? 180 : projectile.kind === "mushroom" ? 420 : projectile.kind === "artichokes" ? 260 : 35) * dt;
-        projectile.rotation += dt * 9 * Math.sign(projectile.vx);
+        const stable = projectile.kind === "bulldog" || projectile.kind === "scythe";
+        const gravity = projectile.kind === "scythe" ? 0 : projectile.kind === "bulldog" ? 920 : projectile.kind === "whiskey" ? 560
+          : projectile.kind === "bottle" || projectile.kind === "jager" ? 180
+          : projectile.kind === "mushroom" ? 420 : projectile.kind === "artichokes" ? 260 : 35;
+        projectile.vy += gravity * dt;
+        if (projectile.kind === "bulldog") {
+          const footOffset = projectile.size * .36;
+          for (const surface of [...surfaces, ...movingPlatforms]) {
+            if (projectile.x < surface.x || projectile.x > surface.x + surface.width) continue;
+            if (previousY + footOffset > surface.y + 5 || projectile.y + footOffset < surface.y) continue;
+            projectile.y = surface.y - footOffset;
+            projectile.vy = 0;
+          }
+        } else projectile.rotation += dt * (stable ? 2 : 9) * Math.sign(projectile.vx);
         const projectileRect = { x: projectile.x - projectile.size / 2, y: projectile.y - projectile.size / 2, width: projectile.size, height: projectile.size };
         for (const block of blocks) {
           if (block.state === "broken" || !overlaps(projectileRect, block)) continue;
@@ -1693,9 +1728,10 @@ export default function PlatformMode({ fighter, fighterName, soundOn, difficulty
           return;
         }
         for (const enemy of enemies) {
-          if (enemy.state !== "bottle" || !overlaps(projectileRect, enemy as Rect)) continue;
-          projectile.x = -9999;
-          enemy.hp -= projectile.kind === "mushroom" || projectile.kind === "ear" ? 2 : 1;
+          if (enemy.state !== "bottle" || projectile.hitEnemies?.has(enemy) || !overlaps(projectileRect, enemy)) continue;
+          if (projectile.hitEnemies) projectile.hitEnemies.add(enemy);
+          else projectile.x = -9999;
+          enemy.hp -= projectile.expiresAt !== undefined ? 3 : projectile.kind === "mushroom" || projectile.kind === "ear" ? 2 : 1;
           if (enemy.kind === "boss" || enemy.kind === "miniboss" || enemy.clone) enemy.hitUntil = now + 420;
           burst(enemy.x + enemy.width / 2, enemy.y + enemy.height / 2, projectile.kind === "bottle" ? "#ffad48" : "#ff54a5", 16, 5);
           if (enemy.hp <= 0) defeatEnemy(enemy, now, Math.sign(projectile.vx));
@@ -1705,7 +1741,7 @@ export default function PlatformMode({ fighter, fighterName, soundOn, difficulty
             score += 100;
             updateHud(now);
           }
-          break;
+          if (!projectile.hitEnemies) break;
         }
       });
       for (let index = projectiles.length - 1; index >= 0; index -= 1) {
@@ -2231,7 +2267,8 @@ export default function PlatformMode({ fighter, fighterName, soundOn, difficulty
         context.rotate(projectile.rotation);
         context.shadowColor = projectile.kind === "bottle" || projectile.kind === "mushroom" ? "#ff9b35" : "#ff4f9b";
         context.shadowBlur = 16;
-        drawImageContained(images[`weapon-${projectile.kind}`], -projectile.size / 2, -projectile.size / 2, projectile.size, projectile.size);
+        drawImageContained(images[`weapon-${projectile.kind}`], -projectile.size / 2, -projectile.size / 2, projectile.size, projectile.size,
+          (projectile.kind === "bulldog" || projectile.kind === "scythe") && projectile.vx < 0);
         context.restore();
       });
 

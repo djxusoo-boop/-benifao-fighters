@@ -137,7 +137,7 @@ export const pickWinQuote = (fighter: ProfileFighterId, seed: number) => {
   return quotes[Math.abs(Math.floor(seed)) % quotes.length];
 };
 
-export const RANGED_ATTACK_LABELS: Record<ProfileFighterId, [string, string]> = { "mad-dog": ["DISPARO", "RÁFAGA"], angerfist: ["DISPARO", "RÁFAGA"], dalmau: ["DISPARO", "RÁFAGA"],
+export const RANGED_ATTACK_LABELS: Record<ProfileFighterId, [string, string]> = { "mad-dog": ["DISPARO", "MORDISCO"], angerfist: ["DISPARO", "GUADAÑA"], dalmau: ["DISPARO", "BOTELLA AL VUELO"],
   maletilla: ["CLORETILO", "SETAS"],
   vanessa: ["MICROS", "OREJAS"],
   josevictor: ["BOLSAS", "BILLETES"],

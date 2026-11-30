@@ -80,3 +80,37 @@
 #game .coop-mode .coop-ki-impact i:nth-child(2) { rotate:60deg; }
 #game .coop-mode .coop-ki-impact i:nth-child(3) { rotate:120deg; }
 @keyframes coop-ki-boom { 0% { opacity:0; scale:.2; } 20% { opacity:1; scale:1.1; } 100% { opacity:0; scale:1.6; } }
+
+.coop-equipment-shot {
+  position: absolute;
+  bottom: 27%;
+  z-index: 18;
+  pointer-events: none;
+  width: clamp(24px, 4.7vw, 60px);
+  transform: translateX(-50%);
+  animation: coop-ki-fly var(--duration) linear var(--delay) both, coop-equipment-fade 120ms ease-out calc(var(--delay) + var(--duration)) forwards;
+}
+@keyframes coop-equipment-fade { to { opacity: 0; } }
+.coop-equipment-shot.high { bottom: 44%; }
+.coop-equipment-shot.bulldog { bottom: 13%; width: clamp(46px, 10vw, 142px); }
+.coop-equipment-shot.bulldog.high { bottom: 25%; }
+.coop-equipment-shot.whiskey { width: clamp(18px, 3.5vw, 48px); }
+.coop-equipment-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 7px var(--ki));
+}
+.coop-equipment-shot.toward-left:not(.whiskey) img { transform: scaleX(-1); }
+.coop-equipment-shot.scythe.toward-right img { transform: rotate(70deg); }
+.coop-equipment-shot.scythe.toward-left img { transform: scaleX(-1) rotate(70deg); }
+.coop-equipment-shot.whiskey img {
+  --spin: 1;
+  animation: coop-whiskey-arc var(--duration) linear var(--delay) both;
+}
+.coop-equipment-shot.whiskey.toward-left img { --spin: -1; }
+@keyframes coop-whiskey-arc {
+  0% { transform: translateY(0) rotate(calc(var(--spin) * -20deg)); }
+  50% { transform: translateY(-30%) rotate(calc(var(--spin) * 30deg)); }
+  100% { transform: translateY(0) rotate(calc(var(--spin) * 72deg)); }
+}

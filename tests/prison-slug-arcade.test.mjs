@@ -75,6 +75,41 @@ test("keyboard aims up, turns immediately while crouched, and fires during a jum
   assert.ok(run("state.bullets.at(-1).vx < 0 && state.bullets.at(-1).vy > 0"));
 });
 
+test("equipment specials spend energy and give each fighter a distinct hit pattern", async () => {
+  const { run, key } = await mission();
+  run(`
+    const start = id => {
+      selectedId = id;
+      beginMission();
+      state.props = [];
+      state.waves = ROUTE_ENCOUNTERS.length;
+    };
+    const dummy = (x, y) => ({ x, y, w: 38, h: 100, hp: 100 });
+    start("angerfist");
+    state.props.push(dummy(216, state.player.y + 20), dummy(278, state.player.y + 20));
+  `);
+  key("keydown", "k");
+  key("keyup", "k");
+  assert.ok(run("update(1/60); for (let i = 0; i < 12; i++) updateBullets(1/60); state.props.every(prop => prop.hp === 62)"));
+  assert.ok(run("state.player.energy < 10 && state.bullets[0].equipment === 'angerfist'"));
+
+  run(`
+    start("mad-dog");
+    state.player.facing = -1;
+    state.props.push(dummy(46, terrainAt(46) - 100));
+    special();
+    updateBullets(1/60);
+  `);
+  assert.ok(run("state.props[0].hp === 58 && state.bullets[0].impact && state.bullets[0].vx < 0"));
+  assert.ok(run("for (let i = 0; i < 15; i++) updateBullets(1/60); state.props[0].hp === 58 && !state.bullets.length"));
+
+  run('start("dalmau")');
+  key("keydown", "w");
+  key("keydown", "k");
+  key("keyup", "k");
+  assert.ok(run("update(1/60); state.bullets[0].equipment === 'dalmau' && state.bullets[0].vx === 0 && state.bullets[0].vy < 0 && state.bullets[0].gravity > 0"));
+});
+
 test("touch aim remains independent of movement and rotates van damage during one hold", async () => {
   const { run, touch } = await mission();
   const fire = '[data-key="fire"]';

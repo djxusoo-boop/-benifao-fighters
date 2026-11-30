@@ -193,9 +193,9 @@ const ui = {
 };
 
 const characters = [
-  { id: "mad-dog", name: "MAD DOG", title: "LUCHADOR", ability: "DISPARO", color: "#f0a24c", image: "/assets/new-fighters/mad-dog-cap-v1/combat-01.png", specialText: "¡AL ATAQUE!", specialColor: "#f0a24c", description: "Luchador de Hardcore Fighters." },
-  { id: "angerfist", name: "ANGERFIST", title: "LUCHADOR", ability: "DISPARO", color: "#f0a24c", image: "/assets/new-fighters/angerfist-draft/combat-01.png", specialText: "¡AL ATAQUE!", specialColor: "#f0a24c", description: "Luchador de Hardcore Fighters." },
-  { id: "dalmau", name: "DALMAU", title: "LUCHADOR", ability: "DISPARO", color: "#f0a24c", image: "/assets/new-fighters/dalmau-draft/combat-01.png", specialText: "¡AL ATAQUE!", specialColor: "#f0a24c", description: "Luchador de Hardcore Fighters." },
+  { id: "mad-dog", name: "MAD DOG", title: "LUCHADOR", ability: "MORDISCO DEL BULLDOG", color: "#eed17d", image: "/assets/new-fighters/mad-dog-cap-v1/combat-01.png", specialText: "¡MORDISCO DEL BULLDOG!", specialColor: "#eed17d", description: "El bulldog embiste a ras del suelo." },
+  { id: "angerfist", name: "ANGERFIST", title: "LUCHADOR", ability: "BARRIDO DE GUADAÑA", color: "#cdb2ff", image: "/assets/new-fighters/angerfist-draft/combat-01.png", specialText: "¡BARRIDO DE GUADAÑA!", specialColor: "#cdb2ff", description: "Un barrido corto alcanza a varios enemigos cercanos." },
+  { id: "dalmau", name: "DALMAU", title: "LUCHADOR", ability: "BOTELLA AL VUELO", color: "#ffa33b", image: "/assets/new-fighters/dalmau-draft/combat-01.png", specialText: "¡BOTELLA AL VUELO!", specialColor: "#ffa33b", description: "Lanza la botella de Jack Daniel’s en arco en la dirección de la puntería." },
   {
     id: "xuso", name: "XUSO", title: "XUSO + SPOOKY", ability: "SPOOKY AL ATAQUE", color: "#7dff38",
     image: "assets/duo-dog.png", specialText: "¡SPOOKY, AL ATAQUE!", specialColor: "#7dff38",
@@ -491,7 +491,7 @@ function initialState(hero) {
     elapsed: 0,
     message: "",
     messageUntil: 0,
-    player: { x: 120, y: terrainAt(120) - 138, w: 72, h: 138, vx: 0, vy: 0, facing: 1, hp: 100, lives: 3, energy: hero.id === "xuso" ? 50 : 32, weapon: "pistol", ammo: Infinity, invincible: 0, fireCooldown: 0, specialCooldown: 0, landed: true, run: 0, weaponFlash: 0, poseKind: "idle", poseUntil: 0, crouching: false },
+    player: { x: 120, y: terrainAt(120) - 138, w: 72, h: 138, vx: 0, vy: 0, facing: 1, hp: 100, lives: 3, energy: hero.id === "xuso" || equipmentSpecials[hero.id] ? 50 : 32, weapon: "pistol", ammo: Infinity, invincible: 0, fireCooldown: 0, specialCooldown: 0, landed: true, run: 0, weaponFlash: 0, poseKind: "idle", poseUntil: 0, crouching: false },
     bullets: [],
     enemies: [],
     deathSprites: [],
@@ -521,6 +521,7 @@ function beginMission() {
   releaseInputs();
   const hero = heroFromId(selectedId);
   for (const src of Object.values(HERO_POSE_ASSETS[hero.id] ?? {})) loadImage(src);
+  if (equipmentSpecials[hero.id]) loadImage(equipmentSpecials[hero.id].asset);
   loadImage(hero.image);
   shootingImageFor(hero.id);
   state = initialState(hero);
@@ -758,6 +759,31 @@ function updateSector() {
   }
 }
 
+const equipmentSpecials = {
+  angerfist: { asset: "/assets/new-fighters/angerfist-guadana.webp", width: 120, height: 96, speed: 410, life: .35, damage: 38 },
+  "mad-dog": { asset: "/assets/new-fighters/mad-dog-mordisco.webp", width: 100, height: 64, speed: 740, life: 1.04, damage: 42 },
+  dalmau: { asset: "/assets/new-fighters/dalmau-jack-daniels.webp", width: 42, height: 58, speed: 610, life: 1.25, damage: 46 },
+};
+
+function launchEquipmentSpecial(spec, player, id) {
+  const throwing = id === "dalmau";
+  const aim = throwing
+    ? state.van.boarded ? state.van.aim : aimDirection(player)
+    : { x: player.facing, y: 0 };
+  const originX = player.x + player.w / 2 + aim.x * 42;
+  const groundedDog = id === "mad-dog";
+  state.bullets.push({
+    equipment: id, friendly: true, x: originX,
+    y: groundedDog ? terrainAt(originX) - spec.height / 2 : player.y + 48,
+    vx: aim.x * spec.speed, vy: throwing ? aim.y * spec.speed - 165 : 0,
+    w: spec.width, h: spec.height, life: spec.life, damage: spec.damage,
+    gravity: throwing ? 420 : 0, initialLife: spec.life,
+    pierces: id === "angerfist", color: state.hero.specialColor,
+  });
+  banner(state.hero.specialText, state.hero.specialColor, 950);
+  blip(throwing ? 370 : 205, .12);
+}
+
 function special() {
   const player = state.player;
   if (player.energy < 42 || player.specialCooldown > 0 || state.status !== "playing") return;
@@ -765,6 +791,8 @@ function special() {
   player.specialCooldown = 1.1;
   player.poseKind = "heavyFire";
   player.poseUntil = state.elapsed + .48;
+  const equipment = equipmentSpecials[state.hero.id];
+  if (equipment) { launchEquipmentSpecial(equipment, player, state.hero.id); return; }
   if (state.hero.id === "xuso") {
     const target = [...state.enemies].filter((enemy) => enemy.hp > 0).sort((a, b) => distance(a.x, player.x) - distance(b.x, player.x))[0];
     const direction = target ? (target.x >= player.x ? 1 : -1) : player.facing;
@@ -1107,10 +1135,11 @@ function updateBullets(dt) {
   const player = state.player;
   state.bullets = state.bullets.filter((bullet) => {
     bullet.life -= dt;
-    if (bullet.range) return bullet.life > 0;
+    if (bullet.range || bullet.impact) return bullet.life > 0;
     const fromX = bullet.x, fromY = bullet.y;
     bullet.x += bullet.vx * dt;
     bullet.y += bullet.vy * dt;
+    if (bullet.equipment === "mad-dog") bullet.y = terrainAt(bullet.x) - bullet.h / 2;
     if (bullet.gravity) { bullet.vy += bullet.gravity * dt; }
     if (bullet.ring) { bullet.w += 180 * dt; bullet.h += 180 * dt; bullet.life -= dt * .3; }
     if (bullet.directed) {
@@ -1122,8 +1151,17 @@ function updateBullets(dt) {
         target.hp -= bullet.damage;
         target.hit = .16;
         spark(bullet.x, bullet.y, bullet.color, 6);
-        if (!bullet.laser && !bullet.ring) return false;
+        if (bullet.equipment === "mad-dog") {
+          bullet.impact = true;
+          bullet.life = .16;
+          return true;
+        }
+        if (!bullet.laser && !bullet.ring && !bullet.pierces) return false;
         (bullet.hits ??= new Set()).add(target);
+      }
+      if (bullet.equipment === "dalmau" && bullet.y + bullet.h / 2 >= terrainAt(bullet.x)) {
+        spark(bullet.x, terrainAt(bullet.x), bullet.color, 10);
+        return false;
       }
     } else {
       const bulletBox = { x: bullet.x - bullet.w / 2, y: bullet.y - bullet.h / 2, w: bullet.w, h: bullet.h };
@@ -1971,13 +2009,28 @@ function drawBullet(bullet) {
     return;
   }
   ctx.save();
-  ctx.globalAlpha = clamp(bullet.life * 2, 0, 1);
+  ctx.globalAlpha = clamp(bullet.life * (bullet.equipment ? 10 : 2), 0, 1);
   if (bullet.directed && !bullet.bomb) {
     ctx.translate(x, bullet.y);
     ctx.rotate(Math.atan2(bullet.vy, bullet.vx));
     ctx.fillStyle = bullet.color; ctx.fillRect(bullet.rocket ? -24 : -16, -4, bullet.rocket ? 37 : 26, 8);
     ctx.fillStyle = "#fff6d4"; ctx.fillRect(-5, -2, 13, 4);
     if (bullet.rocket) { ctx.fillStyle = "#ffb449"; ctx.fillRect(-31, -2, 12, 4); }
+  }
+  else if (bullet.equipment) {
+    const image = loadImage(equipmentSpecials[bullet.equipment].asset);
+    if (image.complete && image.naturalWidth) {
+      ctx.translate(x, bullet.y);
+      if (bullet.equipment === "dalmau") {
+        ctx.rotate((bullet.initialLife - bullet.life) * 7 * Math.sign(bullet.vx || 1));
+      } else {
+        if (bullet.vx < 0) ctx.scale(-1, 1);
+        if (bullet.equipment === "angerfist") ctx.rotate((1 - bullet.life / bullet.initialLife) * 1.8 + .4);
+      }
+      const scale = Math.min(bullet.w / image.naturalWidth, bullet.h / image.naturalHeight);
+      const width = image.naturalWidth * scale, height = image.naturalHeight * scale;
+      ctx.drawImage(image, -width / 2, -height / 2, width, height);
+    }
   }
   else if (bullet.dog) {
     ctx.translate(x, bullet.y);
