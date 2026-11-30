@@ -47,12 +47,12 @@ const visibleFrames = (fighter: HTMLElement): Frame[] => {
   };
   consider(getComputedStyle(art), false);
   consider(getComputedStyle(art, "::before"), true);
-  consider(getComputedStyle(art, "::after"), true);
   fighter.querySelectorAll<HTMLElement>(".fighter-walk-frame").forEach((frame) => {
     const layers = frame.parentElement ? getComputedStyle(frame.parentElement) : null;
     if (layers && (layers.display === "none" || layers.visibility === "hidden" || parseFloat(layers.opacity) <= 0.05)) return;
     consider(getComputedStyle(frame), false);
   });
+  consider(getComputedStyle(art, "::after"), true);
   return frames;
 };
 
@@ -67,7 +67,7 @@ const chainOpacity = (fighter: HTMLElement) => {
 };
 
 // Inline !important beats every stylesheet rule, however specific it is.
-const RESCUE_PROPS = ["background-image", "background-size", "background-position", "background-repeat", "opacity", "visibility", "display", "animation"] as const;
+const RESCUE_PROPS = ["background-image", "background-size", "background-position", "background-repeat", "opacity", "visibility", "display"] as const;
 const applyRescue = (fighter: HTMLElement, art: HTMLElement, frame: Frame) => {
   art.style.setProperty("background-image", `url("${frame.url}")`, "important");
   art.style.setProperty("background-size", frame.size || "contain", "important");
@@ -76,26 +76,22 @@ const applyRescue = (fighter: HTMLElement, art: HTMLElement, frame: Frame) => {
   art.style.setProperty("opacity", "1", "important");
   art.style.setProperty("visibility", "visible", "important");
   art.style.setProperty("display", "block", "important");
-  art.style.setProperty("animation", "none", "important");
   fighter.style.setProperty("opacity", "1", "important");
   fighter.style.setProperty("visibility", "visible", "important");
-  fighter.classList.add("art-rescue");
+  fighter.setAttribute("data-art-rescue", "");
 };
 const clearRescue = (fighter: HTMLElement, art: HTMLElement) => {
   RESCUE_PROPS.forEach((prop) => art.style.removeProperty(prop));
   fighter.style.removeProperty("opacity");
   fighter.style.removeProperty("visibility");
-  fighter.classList.remove("art-rescue");
+  fighter.removeAttribute("data-art-rescue");
 };
 
 export default function FighterVisibilityGuard() {
   useEffect(() => {
     const lastGood = new WeakMap<HTMLElement, Frame>();
-    // A CSS action swaps frames on purpose.  An image can be decoded a few
-    // frames after the class changes, but the browser keeps painting the last
-    // valid background meanwhile.  Treating that short decode window as a
-    // disappearance used to pin an inline `animation:none`, which randomly
-    // cancelled kicks (most noticeably Vanessa's).
+    // Allow a short decode window, then reuse a loaded frame. Never stop an
+    // animation while waiting for its image, so it can recover on its own.
     const invisibleChecks = new WeakMap<HTMLElement, number>();
 
     const check = () => {
@@ -103,20 +99,18 @@ export default function FighterVisibilityGuard() {
       const arena = document.querySelector(".arena.phase-fight, .arena.phase-ko, .arena.phase-intro");
       if (!arena) return;
       arena.querySelectorAll<HTMLElement>(":scope > .fighter").forEach((fighter) => {
-        // During a SUPER the body is drawn by its own frame layer.
-        if (fighter.classList.contains("super-anim")) return;
         const art = fighter.querySelector<HTMLElement>(".fighter-art");
         if (!art) return;
         // Measure the fighter's natural state; style changes inside one task never paint.
-        const wasRescued = fighter.classList.contains("art-rescue");
+        const wasRescued = fighter.hasAttribute("data-art-rescue");
         if (wasRescued) clearRescue(fighter, art);
+        // During a SUPER the body is drawn by its own frame layer.
+        if (fighter.classList.contains("super-anim")) return;
         const frames = visibleFrames(fighter);
         const opacity = chainOpacity(fighter);
-        const ready = frames.find((item) => isLoaded(item.url));
-        // A visible frame is already a safe state, even while its replacement
-        // is decoding. Never override an active combat animation in that case.
-        if (frames.length > 0 && opacity > 0.15) {
-          if (ready) lastGood.set(fighter, ready);
+        const ready = frames.reverse().find((item) => isLoaded(item.url));
+        if (ready && opacity > 0.05) {
+          lastGood.set(fighter, ready);
           invisibleChecks.delete(fighter);
           return;
         }
@@ -125,7 +119,7 @@ export default function FighterVisibilityGuard() {
         // A single layout/paint frame can transiently report no art. Wait long
         // enough to distinguish that from a real vanished fighter.
         if (misses < 3) return;
-        const fallback = lastGood.get(fighter) ?? frames[0];
+        const fallback = lastGood.get(fighter) ?? ready;
         if (!fallback || !isLoaded(fallback.url)) return;
         applyRescue(fighter, art, fallback);
         if (!wasRescued) {
@@ -139,7 +133,7 @@ export default function FighterVisibilityGuard() {
     const timer = window.setInterval(check, 80);
     return () => {
       window.clearInterval(timer);
-      document.querySelectorAll<HTMLElement>(".fighter.art-rescue").forEach(fighter => {
+      document.querySelectorAll<HTMLElement>(".fighter[data-art-rescue]").forEach(fighter => {
         const art = fighter.querySelector<HTMLElement>(".fighter-art");
         if (art) clearRescue(fighter, art);
       });

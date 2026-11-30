@@ -698,10 +698,10 @@
 }
 
 /* Visibility safety net: the guard sets the held frame inline; hide the other layers here. */
-#game .fighter.art-rescue .fighter-pose { opacity: 1 !important; visibility: visible !important; }
-#game .fighter.art-rescue .fighter-art::before,
-#game .fighter.art-rescue .fighter-art::after { opacity: 0 !important; }
-#game .fighter.art-rescue .fighter-walk-layers { visibility: hidden !important; }
+#game .fighter[data-art-rescue] .fighter-pose { opacity: 1 !important; visibility: visible !important; }
+#game .fighter[data-art-rescue] .fighter-art::before,
+#game .fighter[data-art-rescue] .fighter-art::after { opacity: 0 !important; }
+#game .fighter[data-art-rescue] .fighter-walk-layers { visibility: hidden !important; }
 
 /* ===== V2.22 touch controls: bigger, spread out, no accidental double presses ===== */
 .arena .touch-controls {
@@ -851,7 +851,7 @@ html:fullscreen .game-shell, html:-webkit-full-screen .game-shell { min-height: 
 .arena .fighter.crouch .fighter-motion { scale: 1.04 .95; }
 .arena .fighter.airborne .fighter-motion { scale: .97 1.04; }
 /* Stunned already sways; armor flash for heavy fighters */
-.arena .fighter.art-rescue .fighter-motion { filter: none; }
+.arena .fighter[data-art-rescue] .fighter-motion { filter: none; }
 @media (prefers-reduced-motion: reduce) {
   .arena .fighter .fighter-motion { rotate: none !important; translate: none !important; scale: none !important; transition: none; }
 }

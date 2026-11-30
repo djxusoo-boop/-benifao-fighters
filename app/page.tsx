@@ -1593,6 +1593,15 @@ function Home() {
     }
   }, [applyExtraHit, later, minimumCombatGap, showPassive]);
 
+  const recoveredStance = useCallback((side: Side, airborne: boolean): Action => {
+    if (airborne) return "jump";
+    if (guardHeldRef.current[side]) {
+      guardStartedRef.current[side] = Date.now();
+      return "block";
+    }
+    return crouchHeldRef.current[side] ? "crouch" : "idle";
+  }, []);
+
   const performAttack = useCallback(
     (side: Side, requestedLevel: AttackLevel = 0, normalMove: NormalMove = "punch") => {
       const snapshot = gameRef.current;
@@ -1983,7 +1992,8 @@ function Home() {
         if (finished || attackTokenRef.current[side] !== attackToken) return;
         finished = true;
         setLowAttack((current) => current[side] ? { ...current, [side]: false } : current);
-        const currentAction = side === "player" ? gameRef.current.playerAction : gameRef.current.cpuAction;
+        const live = gameRef.current;
+        const currentAction = side === "player" ? live.playerAction : live.cpuAction;
         if (currentAction !== expectedAction) {
           queuedAttackRef.current[side] = null;
           setGame((current) => side === "player"
@@ -1991,15 +2001,16 @@ function Home() {
             : { ...current, cpuMove: null, cpuAttackVariant: 0, cpuPosePhase: 0 });
           return;
         }
+        const stance = recoveredStance(side, side === "player" ? live.playerAirborne : live.cpuAirborne);
         setGame((current) => {
           if (side === "player") {
             const playerAction = current.playerAction === "punch" || current.playerAction === "kick" || current.playerAction === "special"
-              ? (current.playerAirborne ? "jump" : crouchHeldRef.current.player ? "crouch" : "idle") as Action
+              ? stance
               : current.playerAction;
             return { ...current, playerAction, playerMove: null, playerAttackVariant: 0, playerPosePhase: 0 };
           }
           const cpuAction = current.cpuAction === "punch" || current.cpuAction === "kick" || current.cpuAction === "special"
-            ? (current.cpuAirborne ? "jump" : crouchHeldRef.current.cpu ? "crouch" : "idle") as Action
+            ? stance
             : current.cpuAction;
           return { ...current, cpuAction, cpuMove: null, cpuAttackVariant: 0, cpuPosePhase: 0 };
         });
@@ -2021,7 +2032,7 @@ function Home() {
         }, Math.round(actionDuration * .79));
       }
     },
-    [addMeter, applyPassiveOnHit, applySuperBonus, battleMode, beep, difficulty, fighterMaxX, fighterMinX, getAudio, haptic, later, minimumCombatGap, opponent, popDamage, progress.crowns, registerCombo, selected, sfx, showFightCall, soundOn, swing, trainingMode],
+    [addMeter, applyPassiveOnHit, applySuperBonus, battleMode, beep, difficulty, fighterMaxX, fighterMinX, getAudio, haptic, later, minimumCombatGap, opponent, popDamage, progress.crowns, recoveredStance, registerCombo, selected, sfx, showFightCall, soundOn, swing, trainingMode],
   );
 
   const throwRival = useCallback((side: Side) => {
@@ -2035,7 +2046,10 @@ function Home() {
     const targetAction = side === "player" ? snap.cpuAction : snap.playerAction;
     const targetAirborne = side === "player" ? snap.cpuAirborne : snap.playerAirborne;
     if (DOWNED_ACTIONS.has(targetAction)) return;
-    cooldownRef.current[side] = now + 760;
+    const close = Math.abs(rivalX - ownX) <= minimumCombatGap + 7;
+    const escaped = targetAirborne || now < Math.max(evadeUntilRef.current[target], immuneUntilRef.current[target], superArmorUntilRef.current[target]);
+    const recovery = close && !escaped ? 520 : 420;
+    cooldownRef.current[side] = now + recovery;
     queuedAttackRef.current[side] = null;
     const attackToken = ++attackTokenRef.current[side];
     const direction = directionToOpponent(ownX, rivalX);
@@ -2043,15 +2057,24 @@ function Home() {
       ? { ...current, playerAction: "punch", playerAttackVariant: 2, playerPosePhase: 2, playerAttackDirection: direction, playerMove: null }
       : { ...current, cpuAction: "punch", cpuAttackVariant: 2, cpuPosePhase: 2, cpuAttackDirection: direction, cpuMove: null });
     swing("heavy");
-    const reset = () => setGame((current) => side === "player"
-      ? (current.playerAction === "punch" ? { ...current, playerAction: "idle", playerAttackVariant: 0, playerPosePhase: 0 } : current)
-      : (current.cpuAction === "punch" ? { ...current, cpuAction: "idle", cpuAttackVariant: 0, cpuPosePhase: 0 } : current));
-    const close = Math.abs(rivalX - ownX) <= minimumCombatGap + 7;
-    const escaped = targetAirborne || now < evadeUntilRef.current[target] || now < immuneUntilRef.current[target] || now < superArmorUntilRef.current[target];
-    if (!close || escaped) {
-      later(reset, 420);
-      return;
-    }
+    later(() => {
+      if (attackTokenRef.current[side] !== attackToken) return;
+      const live = gameRef.current;
+      if (live.phase !== "fight" || (side === "player" ? live.playerAction : live.cpuAction) !== "punch") {
+        queuedAttackRef.current[side] = null;
+        return;
+      }
+      const queued = queuedAttackRef.current[side];
+      if (queued) queued.ready = true;
+      const stance = recoveredStance(side, false);
+      setGame((current) => {
+        if (current.phase !== "fight" || (side === "player" ? current.playerAction : current.cpuAction) !== "punch") return current;
+        return side === "player"
+          ? { ...current, playerAction: stance, playerAttackVariant: 0, playerPosePhase: 0 }
+          : { ...current, cpuAction: stance, cpuAttackVariant: 0, cpuPosePhase: 0 };
+      });
+    }, recovery);
+    if (!close || escaped) return;
     const fighter = side === "player" ? selected : opponent;
     const targetFighter = side === "player" ? opponent : selected;
     const cpuScale = side === "cpu" && battleMode === "cpu" ? CPU_DAMAGE_SCALE[difficulty] : 1;
@@ -2097,8 +2120,7 @@ function Home() {
       later(() => setGame((current) => current.phase === "fight" && current[actionKey] === "knockdown" ? { ...current, [actionKey]: "getup" } : current), 1120);
       later(() => setGame((current) => current.phase === "fight" && current[actionKey] === "getup" ? { ...current, [actionKey]: "idle" } : current), 1570);
     }, 180);
-    later(reset, 520);
-  }, [addMeter, battleMode, difficulty, haptic, later, minimumCombatGap, opponent, popDamage, selected, sfx, showFightCall, swing, trainingMode]);
+  }, [addMeter, battleMode, difficulty, haptic, later, minimumCombatGap, opponent, popDamage, recoveredStance, selected, sfx, showFightCall, swing, trainingMode]);
 
   useEffect(() => { throwRef.current = throwRival; }, [throwRival]);
 
@@ -2281,7 +2303,7 @@ function Home() {
     if (guarding && cooldownRef.current.player > Date.now() + 200 && gameRef.current.playerAction === "idle") return;
     if (guarding) guardStartedRef.current.player = Date.now();
     setGame((current) => {
-      if (!guarding) return current.playerAction === "block" ? { ...current, playerAction: "idle" } : current;
+      if (!guarding) return current.playerAction === "block" ? { ...current, playerAction: current.playerAirborne ? "jump" : crouchHeldRef.current.player ? "crouch" : "idle" } : current;
       if (current.playerAction !== "idle" && current.playerAction !== "walk" && current.playerAction !== "crouch") return current;
       return { ...current, playerAction: "block" };
     });
@@ -2306,7 +2328,7 @@ function Home() {
     if (guarding && cooldownRef.current.cpu > Date.now() + 200 && gameRef.current.cpuAction === "idle") return;
     if (guarding) guardStartedRef.current.cpu = Date.now();
     setGame((current) => {
-      if (!guarding) return current.cpuAction === "block" ? { ...current, cpuAction: "idle" } : current;
+      if (!guarding) return current.cpuAction === "block" ? { ...current, cpuAction: current.cpuAirborne ? "jump" : crouchHeldRef.current.cpu ? "crouch" : "idle" } : current;
       if (current.cpuAction !== "idle" && current.cpuAction !== "walk" && current.cpuAction !== "crouch") return current;
       return { ...current, cpuAction: "block" };
     });
