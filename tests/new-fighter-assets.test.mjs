@@ -2,15 +2,23 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-test("Paco El Bomba has separate attack and recovery images", async () => {
+test("El Bomba has separate transparent windups, contacts and recoils for all four attacks", async () => {
   const css = await readFile(new URL("../app/pose-map.css", import.meta.url), "utf8");
-  for (const name of ["bomba-rig-v21847-recover.webp", "bomba-rig-v21847-punch.webp", "bomba-rig-v21847-kick.webp", "bomba-hoe-attack-v2.webp"]) {
-    const image = await readFile(new URL(`../public/assets/new-fighters/${name}`, import.meta.url));
-    assert.equal(image.subarray(0, 4).toString(), "RIFF", `${name} must be a readable WebP`);
-    assert.ok(css.includes(name), `${name} must be referenced by the fight`);
+  const frames = new Set();
+  for (const [action, move] of [["punch", "punch"], ["kick", "kick"], ["special:is(.hoe,.hoeSweep)", "hoe"], ["low-attack.punch", "jab-low"]]) {
+    for (const [stage, label] of [[":is(.pose-phase-0,.pose-phase-1)", "ready"], [".pose-phase-2", "contact"], [".pose-phase-3", "recoil"]]) {
+      const file = `bomba-${move}-${label}-v23538.webp`;
+      const image = await readFile(new URL(`../public/assets/new-fighters/${file}`, import.meta.url));
+      assert.equal(image.toString("ascii", 8, 12), "WEBP");
+      assert.ok(image.includes(Buffer.from("ALPH")), `${file} must have transparency`);
+      frames.add(image.toString("base64"));
+      const selector = `.bomba.${action}${stage} .fighter-pose .fighter-art.bomba`;
+      const rule = css.slice(css.indexOf(selector)).split("}")[0];
+      assert.ok(rule.includes(file), `${selector} must show ${file}`);
+    }
   }
-  assert.match(css, /bomba:is\(\.punch,\.kick,\.special\) \.fighter-pose \.fighter-art\.bomba \{ background-size:contain!important/,
-    "complete poses must not be stretched as sprite sheets");
+  assert.equal(frames.size, 12);
+  assert.doesNotMatch(css, /bomba-(punch|kick|hoe)-strip/);
 });
 
 test("new attack poses referenced by the fight exist as transparent PNGs", async () => {

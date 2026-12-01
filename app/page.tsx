@@ -113,7 +113,18 @@ type GameState = {
   winner: Side | "draw" | null;
   impact: number;
   impactLevel: 0 | 1 | 2 | 3;
+  lastContact?: { target: Side; x: number; y: number; guarded: boolean };
 };
+
+function impactOnTarget(game: GameState, target: Side, guarded = false, low = false) {
+  const x = target === "player" ? game.playerX : game.cpuX;
+  const from = target === "player" ? game.cpuX : game.playerX;
+  const airborne = target === "player" ? game.playerAirborne : game.cpuAirborne;
+  const crouched = (target === "player" ? game.playerAction : game.cpuAction) === "crouch";
+  // Mark the near side of the body before knockback moves the defender.
+  const contactX = x + Math.sign(from - x) * Math.min(3, Math.abs(x - from) / 2);
+  return { target, x: contactX, y: airborne ? 34 : low || crouched ? 64 : 48, guarded };
+}
 
 const FIGHTERS: Record<FighterId, { name: string; title: string; specialOne: string; specialTwo: string; color: string }> = {
   "mad-dog": { name: "MAD DOG", title: "", specialOne: "EMBESTIDA DEL BULLDOG", specialTwo: "MORDISCO DEL BULLDOG", color: "#eed17d" },
@@ -357,8 +368,8 @@ function frameRulesForSheet(sheet: CSSStyleSheet): FrameRule[] {
 }
 
 const cssFramesFor = (fighter: string): string[] => {
-  // El Chica has a verified manifest that excludes obsolete full-size atlases.
-  if (fighter === "elchica" || typeof document === "undefined") return [];
+  // These manifests cover their active fight poses without the old full-size atlases.
+  if (fighter === "elchica" || fighter === "bomba" || typeof document === "undefined") return [];
   const found = new Set<string>();
   const selectorMatch = new RegExp(`\\.${fighter}(?![\\w-])`);
   const urlMatch = new RegExp(`[/-]${fighter}(?![a-z])|/${fighter}-`, "i");
@@ -675,18 +686,15 @@ function FightScene({ view, playerFighterRef, cpuFighterRef }: { view: FightView
           </div>
         )}
         {fightCall && <div key={`call-${fightCall.id}`} className={`fight-technique-call technique-${fightCall.side}`} aria-live="polite">{fightCall.text}</div>}
-        {game.phase === "fight" && game.impact > 0 && (
+        {game.phase === "fight" && game.lastContact && (
           <div
             key={game.impact}
-            className={`impact-burst ${(game.playerAction === "hit" || game.playerAction === "launched" || game.playerAction === "knockdown" || game.playerAction === "block") ? "target-player" : "target-cpu"} ${(game.playerAction === "block" || game.cpuAction === "block") ? "guard-burst" : "hit-burst"}`}
-            style={{
-              left: `${(game.playerAction === "hit" || game.playerAction === "launched" || game.playerAction === "knockdown" || game.playerAction === "block") ? game.playerX : game.cpuX}%`,
-              top: `${(game.playerAirborne || game.cpuAirborne) ? 34 : 42}%`,
-            }}
+            className={`impact-burst target-${game.lastContact.target} ${game.lastContact.guarded ? "guard-burst" : "hit-burst"}`}
+            style={{ left: `${game.lastContact.x}%`, top: `${game.lastContact.y}%` }}
             aria-hidden="true"
           >
             <span />
-            <b>{(game.playerAction === "block" || game.cpuAction === "block") ? "CLANG" : "POW"}</b>
+            <b>{game.lastContact.guarded ? "CLANG" : "POW"}</b>
           </div>
         )}
 
@@ -1505,7 +1513,7 @@ function Home() {
     if (live.phase !== "fight") return;
     setGame((current) => {
       if (current.phase !== "fight") return current;
-      const next = { ...current, impact: current.impact + 1, impactLevel: 2 as const };
+      const next = { ...current, impact: current.impact + 1, impactLevel: 2 as const, lastContact: impactOnTarget(current, target) };
       if (target === "cpu") next.cpuHealth = trainingMode ? 100 : Math.max(0, current.cpuHealth - amount);
       else next.playerHealth = Math.max(0, current.playerHealth - amount);
       if (next.playerHealth <= 0) { next.phase = "ko"; next.winner = "cpu"; next.playerAction = "launched"; }
@@ -1879,6 +1887,7 @@ function Home() {
               next.playerX = targetImmune || armored ? current.playerX : Math.max(fighterMinX, Math.min(fighterMaxX, current.playerX + away * (guarded ? 0.8 : knockback)));
             }
 
+            next.lastContact = impactOnTarget(current, targetSide, targetGuarded || targetImmune, isLowAttack);
             next.impact += 1;
             next.impactLevel = targetGuarded || targetImmune ? 1 : level === 2 || comboFinisher ? 3 : level === 1 || normalMove === "kick" ? 2 : 1;
             if (next.playerHealth <= 0) {
@@ -2091,7 +2100,7 @@ function Home() {
         || now < Math.max(evadeUntilRef.current[target], immuneUntilRef.current[target], superArmorUntilRef.current[target])) return;
       setGame((current) => {
         if (current.phase !== "fight") return current;
-        const next = { ...current, impact: current.impact + 1, impactLevel: 3 as const };
+        const next = { ...current, impact: current.impact + 1, impactLevel: 3 as const, lastContact: impactOnTarget(current, target) };
         const bounds = fighterBoundsRef.current;
         if (target === "cpu") {
           next.cpuHealth = trainingMode ? 100 : Math.max(0, current.cpuHealth - damage);
