@@ -29,3 +29,5 @@ export type EquipmentStrikeName = "scytheCut" | "scytheSweep" | "bulldogCharge" 
 export const EQUIPMENT_STRIKES: Record<EquipmentStrikeName, { reach: number; travel: boolean }>;
 export function equipmentStrike(move: string | null): { reach: number; travel: boolean } | null;
 export function equipmentStrikePath(origin: number, target: number, direction: "toward-right" | "toward-left", reach: number): number;
+export function shieldThrowPath(origin: number, target: number, airborne?: boolean): { hand: number; end: number };
+export function shieldCrossedTarget(previousGap: number, gap: number): boolean;

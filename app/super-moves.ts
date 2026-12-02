@@ -33,7 +33,7 @@ const A = {
   fish: "/assets/new-fighters/fish.svg",
   venom: "/assets/new-fighters/venom.svg",
   toad: "/assets/new-fighters/super-toad.svg",
-  shield: "/assets/new-fighters/shield.svg",
+  shield: "/assets/new-fighters/bacora-w-v23539.webp",
   anchor: "/assets/new-fighters/anchor.svg",
   chain: "/assets/new-fighters/chain.svg",
   jager: "/assets/new-fighters/jager.svg",

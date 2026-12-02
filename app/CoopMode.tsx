@@ -117,7 +117,7 @@ const PROJECTILE_ASSETS = {
   speaker: "/assets/cristian/speaker-krk8.webp",
   fish: "/assets/new-fighters/fish.svg",
   venom: "/assets/new-fighters/venom.svg",
-  shield: "/assets/new-fighters/shield.svg",
+  shield: "/assets/new-fighters/bacora-w-v23539.webp",
   staff: "/assets/new-fighters/staff.svg",
   anchor: "/assets/new-fighters/anchor.svg",
   chain: "/assets/new-fighters/chain.svg",

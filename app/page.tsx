@@ -22,7 +22,7 @@ import { markFrameLoaded } from "./frame-registry";
 import { isAppleMobile, retainPreloadImage } from "./mobile-resources.mjs";
 import { spookyContact, spookyPath } from "./spooky-path.mjs";
 import { FIGHTER_FRAMES } from "./fighter-frames";
-import { advanceCombatStride, advanceWalkPhase, attackFacesTarget, clampFighterStep, combatApproachGap, combatContact, directionToOpponent, EQUIPMENT_STRIKES, equipmentStrike, equipmentStrikePath, fighterAttackRange, weaponEndpoint, visibleFighterBounds } from "./combat-contact.mjs";
+import { advanceCombatStride, advanceWalkPhase, attackFacesTarget, clampFighterStep, combatApproachGap, combatContact, directionToOpponent, EQUIPMENT_STRIKES, equipmentStrike, equipmentStrikePath, fighterAttackRange, shieldCrossedTarget, shieldThrowPath, weaponEndpoint, visibleFighterBounds } from "./combat-contact.mjs";
 import { joystickIntent, trackHeldPointer } from "./touch-joystick.mjs";
 import GameErrorBoundary from "./GameErrorBoundary";
 import LobbyJump from "./LobbyJump";
@@ -320,7 +320,7 @@ const MOVE_ASSETS: Record<SpecialMove, string> = {
   fishstorm: "/assets/new-fighters/fish.svg",
   toad: "/assets/new-fighters/venom.svg",
   venom: "/assets/new-fighters/venom.svg",
-  shield: "/assets/new-fighters/shield.svg", staff: "/assets/new-fighters/bacora-staff-extension.svg",
+  shield: "/assets/new-fighters/bacora-w-v23539.webp", staff: "/assets/new-fighters/bacora-staff-extension.svg",
   anchor: "/assets/new-fighters/anchor.svg", chain: "/assets/new-fighters/chain.svg",
   jager: "/assets/new-fighters/jager.svg", amber: "/assets/new-fighters/amber.svg",
   scepter: "/assets/new-fighters/scepter.svg", artichokes: "/assets/new-fighters/artichokes.svg",
@@ -482,14 +482,15 @@ function SpecialEffect({ move, side, origin, target, arenaWidth, direction, airb
     );
   }
   const count = ["shield", "staff", "anchor", "chain", "dog", "howl", "hoe", "hoeSweep", "flag", "flagSweep", "goldPistol", "machete"].includes(move) ? 1 : move === "fingerPeinetas" ? 4 : move === "microphone" || move === "bottles" || move === "speakers" ? 3 : 4;
-  const launchPoint = Math.max(8, Math.min(92, origin + (direction === "toward-right" ? 2 : -2)));
+  const shieldPath = move === "shield" ? shieldThrowPath(origin, target, airborne) : null;
+  const launchPoint = shieldPath?.hand ?? Math.max(8, Math.min(92, origin + (direction === "toward-right" ? 2 : -2)));
   const distancePercent = Math.max(8, Math.abs(target - origin));
   const distancePx = Math.max(32, arenaWidth * distancePercent / 100);
   const travel = `${direction === "toward-right" ? "" : "-"}${distancePx}px`;
   const effectLeft = move === "staff" && direction === "toward-left" ? Math.max(2, launchPoint - distancePercent) : launchPoint;
   return (
-    <div className={`special-fx fx-${move} ${side} ${direction} ${airborne ? "airborne" : ""} ${heavy ? "special-heavy" : "special-light"}`} style={{ "--fx-color": color, ...(move === "shield" ? {
-      "--shield-hand": `${launchPoint}%`, "--shield-target": `${target}%`, "--shield-duration": `${LIGHT_SPECIAL_DURATION_MS}ms`,
+    <div className={`special-fx fx-${move} ${side} ${direction} ${airborne ? "airborne" : ""} ${heavy ? "special-heavy" : "special-light"}`} style={{ "--fx-color": color, ...(shieldPath ? {
+      "--shield-hand": `${launchPoint}%`, "--shield-target": `${shieldPath.end}%`, "--shield-duration": `${LIGHT_SPECIAL_DURATION_MS}ms`,
     } : {}) } as CSSProperties} aria-hidden="true">
       <span className="special-cast-ring" style={{ left: `${launchPoint}%`, top: airborne ? "30%" : "44%" }} />
       <span className="special-cast-flare" style={{ left: `${launchPoint}%`, top: airborne ? "30%" : "44%" }} />
@@ -499,7 +500,7 @@ function SpecialEffect({ move, side, origin, target, arenaWidth, direction, airb
         <span
           className="fx-unit"
           key={`${move}-${index}`}
-          style={{ animationDelay: `${index * 0.085}s`, left: `${effectLeft}%`, top: `${(airborne ? 24 : 38) + (index % 3) * 8}%`, "--fx-travel": travel, "--fx-half": `${direction === "toward-right" ? "" : "-"}${distancePx / 2}px`, "--fx-distance": `${distancePx}px` } as CSSProperties}
+          style={{ visibility: shieldPath && (phase === 0 || phase === 4) ? "hidden" : undefined, animationDelay: `${index * 0.085}s`, left: `${effectLeft}%`, top: `${(airborne ? 24 : 38) + (index % 3) * 8}%`, "--fx-travel": travel, "--fx-half": `${direction === "toward-right" ? "" : "-"}${distancePx / 2}px`, "--fx-distance": `${distancePx}px` } as CSSProperties}
         >
           <Image src={MOVE_ASSETS[move]} alt="" width={120} height={120} unoptimized />
         </span>
@@ -1709,6 +1710,7 @@ function Home() {
       cooldownRef.current[side] = now + actionDuration;
       // Normals connect sooner than before so the controls feel snappy.
       const impactDelay = Math.round(actionDuration * (isSuper ? .62 : fighter === "xuso" && level > 0 ? (level === 2 ? .51 : .44) : fighter === "tonimassama" && level > 0 ? (level === 2 ? .56 : .68) : level > 0 ? .38 : extendedNewKick ? .4 : normalMove === "punch" ? .34 : .42));
+      const shieldPath = specialMove === "shield" ? shieldThrowPath(castOrigin, castTarget, airborne) : null;
       const equipmentTarget = equipment?.travel
         ? equipmentStrikePath(castOrigin, castTarget, attackDirection, specialRange) : null;
       // Attacking from a crouch: a low jab that reaches crouching rivals, or a sweep that trips them.
@@ -1760,7 +1762,7 @@ function Home() {
         if (side === "player") {
           next.playerAction = attackerAction;
           next.playerMove = specialMove;
-          next.playerCast = specialMove ? { origin: snapshot.playerX, target: equipmentTarget ?? snapshot.cpuX, airborne, superAttack: isSuper } : undefined;
+          next.playerCast = specialMove ? { origin: snapshot.playerX, target: shieldPath?.end ?? equipmentTarget ?? snapshot.cpuX, airborne, superAttack: isSuper } : undefined;
           next.playerAttackDirection = attackDirection;
           next.playerAttackVariant = attackVariant;
           next.playerPosePhase = 0;
@@ -1773,7 +1775,7 @@ function Home() {
         } else {
           next.cpuAction = attackerAction;
           next.cpuMove = specialMove;
-          next.cpuCast = specialMove ? { origin: snapshot.cpuX, target: equipmentTarget ?? snapshot.playerX, airborne, superAttack: isSuper } : undefined;
+          next.cpuCast = specialMove ? { origin: snapshot.cpuX, target: shieldPath?.end ?? equipmentTarget ?? snapshot.playerX, airborne, superAttack: isSuper } : undefined;
           next.cpuAttackDirection = attackDirection;
           next.cpuAttackVariant = attackVariant;
           next.cpuPosePhase = 0;
@@ -1803,12 +1805,15 @@ function Home() {
         });
       };
       later(() => setPosePhase(1), Math.max(65, Math.round(actionDuration * 0.14)));
-      later(() => setPosePhase(2), level === 0 || equipment ? impactDelay : Math.max(145, Math.round(actionDuration * 0.34)));
+      later(() => setPosePhase(2), level === 0 || equipment || shieldPath ? impactDelay : Math.max(145, Math.round(actionDuration * 0.34)));
       const followThrough = Math.max(245, Math.round(actionDuration * .58), equipment ? impactDelay + 90 : 0);
       later(() => setPosePhase(3), followThrough);
       later(() => setPosePhase(4), Math.max(330, Math.round(actionDuration * 0.82)));
 
-      later(() => {
+      let lastShieldGap: number | undefined;
+      let shieldResolved = false;
+      const resolveImpact = (flightProgress = 1) => {
+          if (shieldResolved) return;
           const impactSnapshot = gameRef.current;
           if (impactSnapshot.phase !== "fight") return;
           const liveAttackerAction = side === "player" ? impactSnapshot.playerAction : impactSnapshot.cpuAction;
@@ -1821,6 +1826,15 @@ function Home() {
           const attackerX = side === "player" ? impactSnapshot.playerX : impactSnapshot.cpuX;
           const targetX = side === "player" ? impactSnapshot.cpuX : impactSnapshot.playerX;
           const targetIsInFront = attackFacesTarget(attackDirection, attackerX, targetX);
+          let shieldContact = false;
+          if (shieldPath) {
+            const shieldX = shieldPath.hand + (shieldPath.end - shieldPath.hand) * flightProgress;
+            const gap = targetX - shieldX;
+            shieldContact = shieldCrossedTarget(lastShieldGap ?? gap, gap);
+            lastShieldGap = gap;
+            if (!shieldContact && flightProgress < 1) return;
+            shieldResolved = true;
+          }
           const spookyMove = !isSuper && (specialMove === "dog" || specialMove === "howl") ? specialMove : null;
           const spookyHit = spookyMove && spookyContact(
             side === "player" ? snapshot.playerX : snapshot.cpuX,
@@ -1831,8 +1845,8 @@ function Home() {
           const targetAirborne = targetSide === "cpu" ? impactSnapshot.cpuAirborne : impactSnapshot.playerAirborne;
           const jumpedOver = lowEquipment && !airborne && targetAirborne;
           const contact = combatContact({
-            inFront: !jumpedOver && !DOWNED_ACTIONS.has(liveTargetAction) && (spookyMove ? Boolean(spookyHit) : targetIsInFront),
-            distance: spookyMove ? 0 : equipmentTarget !== null ? Math.abs(targetX - equipmentTarget) : weaponEnd === null ? liveDistance : Math.abs(targetX - castOrigin),
+            inFront: !jumpedOver && !DOWNED_ACTIONS.has(liveTargetAction) && (shieldPath ? shieldContact : spookyMove ? Boolean(spookyHit) : targetIsInFront),
+            distance: spookyMove || shieldPath ? 0 : equipmentTarget !== null ? Math.abs(targetX - equipmentTarget) : weaponEnd === null ? liveDistance : Math.abs(targetX - castOrigin),
             range: equipmentTarget !== null ? (specialMove === "bottleThrow" ? 3.5 : 6) : weaponEnd === null ? specialRange : Math.abs(weaponEnd - castOrigin),
             evading: Date.now() < evadeUntilRef.current[targetSide],
             crouching: liveTargetAction === "crouch",
@@ -1992,7 +2006,19 @@ function Home() {
                 ? { ...current, [actionKey]: current[airborneKey] ? "jump" : "idle" } : current);
             }, stunMs);
           }
-        }, impactDelay);
+      };
+      if (shieldPath) {
+        // Only the outward flight deals damage. Each sample shares the linear
+        // trip from release (14%) to full extension (38%) with the artwork.
+        const release = Math.round(actionDuration * .14);
+        const travel = impactDelay - release;
+        const samples = Math.ceil(travel / 24);
+        for (let step = 0; step < samples; step++) {
+          const progress = step / samples;
+          later(() => resolveImpact(progress), release + Math.round(travel * progress));
+        }
+      }
+      later(() => resolveImpact(), impactDelay);
 
       let finished = false;
       const finishAttack = () => {

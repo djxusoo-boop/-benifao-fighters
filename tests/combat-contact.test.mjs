@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { advanceCombatStride, advanceWalkPhase, attackFacesTarget, clampFighterStep, combatApproachGap, combatContact, directionToOpponent, equipmentStrikePath, fighterAttackRange, weaponEndpoint, visibleFighterBounds } from "../app/combat-contact.mjs";
+import { advanceCombatStride, advanceWalkPhase, attackFacesTarget, clampFighterStep, combatApproachGap, combatContact, directionToOpponent, equipmentStrikePath, fighterAttackRange, shieldCrossedTarget, shieldThrowPath, weaponEndpoint, visibleFighterBounds } from "../app/combat-contact.mjs";
 
 const base = { inFront: true, distance: 12, range: 19, evading: false, crouching: false, normalPunch: true };
 test("only attacks in reach and facing the opponent connect", () => {
@@ -117,4 +117,20 @@ test("the bulldog and bottle stop at their reach and never travel behind the cas
   assert.equal(equipmentStrikePath(93, 7, "toward-left", bottleReach), 31);
   assert.equal(equipmentStrikePath(60, 40, "toward-right", bottleReach), 60);
   assert.equal(equipmentStrikePath(38, 56, "toward-right", bottleReach), 56);
+});
+
+test("Bacora's W uses the same capped destination on either side", () => {
+  assert.deepEqual(shieldThrowPath(10, 95), { hand: 12, end: 80 });
+  assert.deepEqual(shieldThrowPath(90, 5), { hand: 88, end: 20 });
+  assert.deepEqual(shieldThrowPath(10, 95, true), { hand: 12, end: 87 });
+  assert.deepEqual(shieldThrowPath(66, 65), { hand: 65, end: 65 });
+});
+
+test("a moving defender must meet the outbound shield to receive the hit", () => {
+  assert.equal(shieldCrossedTarget(6, -7), true);
+  assert.equal(shieldCrossedTarget(-6, 7), true);
+  assert.equal(shieldCrossedTarget(6, 3), true);
+  assert.equal(shieldCrossedTarget(-6, -3), true);
+  assert.equal(shieldCrossedTarget(15, 8), false);
+  assert.equal(shieldCrossedTarget(-15, -8), false);
 });

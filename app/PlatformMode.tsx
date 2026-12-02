@@ -789,7 +789,7 @@ export default function PlatformMode({ fighter, fighterName, soundOn, difficulty
     loadImage("weapon-speaker", "/assets/cristian/speaker-krk8.webp");
     loadImage("weapon-fish", "/assets/new-fighters/fish.svg");
     loadImage("weapon-venom", "/assets/new-fighters/venom.svg");
-    loadImage("weapon-shield", "/assets/new-fighters/shield.svg");
+    loadImage("weapon-shield", "/assets/new-fighters/bacora-w-v23539.webp");
     loadImage("weapon-staff", "/assets/new-fighters/staff.svg");
     loadImage("weapon-anchor", "/assets/new-fighters/anchor.svg");
     loadImage("weapon-chain", "/assets/new-fighters/chain.svg");

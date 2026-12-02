@@ -124,3 +124,19 @@ export function equipmentStrikePath(origin, target, direction, reach) {
   const gap = Math.max(0, (target - origin) * sign);
   return origin + sign * Math.min(gap, reach);
 }
+
+// Percentages use the arena's coordinate system, independent of screen size.
+export function shieldThrowPath(origin, target, airborne = false) {
+  const direction = directionToOpponent(origin, target);
+  const reach = fighterAttackRange("shield", "punch", airborne);
+  const end = equipmentStrikePath(origin, target, direction, reach);
+  const hand = origin + Math.sign(end - origin) * Math.min(2, Math.abs(end - origin));
+  return { hand, end };
+}
+
+// Signed gaps track both moving bodies. A change of sign means the shield
+// crossed the defender between samples, even if neither sample overlaps.
+export function shieldCrossedTarget(previousGap, gap) {
+  const radius = 3.5;
+  return Math.min(previousGap, gap) <= radius && Math.max(previousGap, gap) >= -radius;
+}

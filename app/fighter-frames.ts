@@ -29,7 +29,7 @@ export const FIGHTER_FRAMES = {
   ],
   cesaret: newFighter("cesaret"),
   borja: [...newFighter("borja"), ...["punch", "kick"].map((move) => `/assets/new-fighters/borja-${move}-strip-v21836.webp`)],
-  bacora: [...rig("bacora", "v21849"), ...["punch", "kick"].map((move) => `/assets/new-fighters/bacora-${move}-strip-v21836.webp`), "/assets/new-fighters/bacora-crouch.webp", "/assets/new-fighters/bacora-jump-v1.webp", "/assets/new-fighters/bacora-release-shield-v1.webp", "/assets/new-fighters/bacora-staff-v21849.webp"],
+  bacora: ["/assets/new-fighters/bacora-w-v23539.webp", ...rig("bacora", "v21849"), ...["punch", "kick"].map((move) => `/assets/new-fighters/bacora-${move}-strip-v21836.webp`), "/assets/new-fighters/bacora-crouch.webp", "/assets/new-fighters/bacora-jump-v1.webp", "/assets/new-fighters/bacora-release-shield-v1.webp", "/assets/new-fighters/bacora-staff-v21849.webp"],
   bonviure: [...rig("bonviure", "v21849"), ...["punch", "kick"].map((move) => `/assets/new-fighters/bonviure-${move}-strip-v21836.webp`), ...["crouch", "jump", "guard", "hit", "down", "anchor"].map((pose) => `/assets/new-fighters/bonviure-${pose}-v21849.webp`), "/assets/new-fighters/bonviure-chain-clean.webp"],
   // Final fight poses. Older strips and atlases still exist for other screens.
   elchica: [

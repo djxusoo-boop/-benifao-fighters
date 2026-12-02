@@ -195,9 +195,13 @@
 #game .fighter.motion-rig.bonviure.special.chain.pose-phase-2 .fighter-pose .fighter-art.bonviure,
 #game .fighter.motion-rig.bonviure.special.chain.pose-phase-3 .fighter-pose .fighter-art.bonviure { background-image:url('/assets/new-fighters/bonviure-chain-clean.webp')!important; animation:none!important; }
 #game .fighter.motion-rig.bonviure:is(.hit,.launched,.knockdown,.getup,.dodge,.jump,.special) .fighter-art.bonviure::before, #game .fighter.motion-rig.bonviure:is(.hit,.launched,.knockdown,.getup,.dodge,.jump,.special) .fighter-art.bonviure::after { content:none!important; }
-/* bacora */
+/* Bacora retracts the striking leg before putting his boot down.
+   The strip's second cell is the raised knee; the fourth is already standing. */
+#game .fighter.motion-rig.bacora.kick.pose-phase-3 .fighter-pose .fighter-art.bacora { background-position:25% bottom!important; }
 #game .fighter.motion-rig.bacora.getup .fighter-pose .fighter-art.bacora { background-image:url('/assets/new-fighters/bacora-crouch.webp')!important; animation:none!important; }
 #game .fighter.motion-rig.bacora.dodge .fighter-pose .fighter-art.bacora { background-image:url('/assets/new-fighters/bacora-rig-v21849-recover.webp')!important; animation:none!important; }
+/* The hand and its projectile exchange ownership on the same game phase. */
+#game .fighter.motion-rig.bacora.special.shield .fighter-pose .fighter-art.bacora { transition-property:none!important; }
 /* The release artwork extends the hand to the left in its native image. */
 #game .fighter.motion-rig.bacora.special.shield:is(.pose-phase-1,.pose-phase-2,.pose-phase-3) .fighter-pose .fighter-art.bacora {
   background-image:url('/assets/new-fighters/bacora-release-shield-v1.webp')!important;
