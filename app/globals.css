@@ -6467,6 +6467,10 @@ html.arcade-zoomed :is(.modal-layer, .topbar, .select-screen) {
   color: #071b22;
 }
 
+@media (orientation: landscape) and (max-height: 500px) {
+  .arena.training-mode .training-badge { top: 70px; }
+}
+
 .ai-style-picker {
   display:flex;width:100%;max-width:560px;grid-column:2;align-items:center;gap:6px;
 }
