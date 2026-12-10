@@ -8,6 +8,7 @@ export function combatContact(input: {
 }): "miss" | "evaded" | "hit";
 export function directionToOpponent(attackerX: number, opponentX: number): "toward-right" | "toward-left";
 export function attackFacesTarget(direction: "toward-right" | "toward-left", attackerX: number, targetX: number): boolean;
+export function equipmentJumpedOver(move: string | null, attackerAirborne: boolean, targetAirborne: boolean): boolean;
 export function fighterAttackRange(specialMove: string | null, normalMove: "punch" | "kick", airborne?: boolean): number;
 export function clampFighterStep(ownX: number, rivalX: number, proposedX: number, minimumGap: number): number;
 export function combatApproachGap(arenaWidth: number, fighterWidth: number): number;
@@ -25,7 +26,7 @@ export function advanceCombatStride(input: {
 export function advanceWalkPhase(phase: number, signedTravel: number): number;
 export function weaponEndpoint(move: string | null, origin: number, target: number, airborne: boolean): number | null;
 
-export type EquipmentStrikeName = "scytheCut" | "scytheSweep" | "bulldogCharge" | "bulldogBite" | "bottleStrike" | "bottleThrow";
+export type EquipmentStrikeName = "sackStrike" | "saltCloud" | "ropeCrack" | "ropeSweep" | "katanaCut" | "katanaSpin" | "scytheCut" | "scytheSweep" | "bulldogCharge" | "bulldogBite" | "bottleStrike" | "bottleThrow";
 export const EQUIPMENT_STRIKES: Record<EquipmentStrikeName, { reach: number; travel: boolean }>;
 export function equipmentStrike(move: string | null): { reach: number; travel: boolean } | null;
 export function equipmentStrikePath(origin: number, target: number, direction: "toward-right" | "toward-left", reach: number): number;

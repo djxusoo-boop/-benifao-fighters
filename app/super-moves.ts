@@ -2,6 +2,7 @@
 // power that changes the fight after the hit lands.
 
 import type { ProfileFighterId } from "./fighter-profiles";
+import { ADVENTURE_EQUIPMENT } from "./adventure-equipment";
 
 /** How the super looks on screen. */
 export type SuperPattern = "rain" | "beam" | "summon" | "wave" | "barrage" | "quake";
@@ -48,6 +49,9 @@ const A = {
 };
 
 export const SUPER_MOVES: Record<ProfileFighterId, SuperMove> = {
+  papero: { name: "TORMENTA DE SAL", pattern: "wave", bonus: "push", bonusCall: "¡SACO Y SAL!", description: "Una nube de sal empuja al rival", assets: [ADVENTURE_EQUIPMENT.salt.asset] },
+  aitana: { name: "REMOLINO AZUL", pattern: "wave", bonus: "push", bonusCall: "¡LÁTIGO AZUL!", description: "Un barrido de cuerda empuja al rival", assets: [ADVENTURE_EQUIPMENT.whip.asset] },
+  domi: { name: "FILO DEFINITIVO", pattern: "wave", bonus: "crush", bonusCall: "¡CORTE DEFINITIVO!", description: "Un tajo descendente golpea con fuerza", assets: [ADVENTURE_EQUIPMENT.katana.asset] },
   "mad-dog": { name: "CARGA DE LA BESTIA", pattern: "wave", bonus: "push", bonusCall: "¡EMBESTIDA BRUTAL!", description: "El bulldog recorre más distancia y arrastra al rival hacia la esquina", assets: ["/assets/new-fighters/mad-dog-bulldog.webp"] },
   angerfist: { name: "SEGADOR NOCTURNO", pattern: "wave", bonus: "crush", bonusCall: "¡CORTE DEFINITIVO!", description: "Barrido de guadaña con más alcance y fuerza", assets: ["/assets/new-fighters/angerfist-guadana.webp"] },
   dalmau: { name: "IMPACTO ÁMBAR", pattern: "wave", bonus: "push", bonusCall: "¡IMPACTO ÁMBAR!", description: "Lanza la botella con más alcance y empuja al rival hacia la esquina", assets: ["/assets/new-fighters/dalmau-jack-daniels.webp"] },

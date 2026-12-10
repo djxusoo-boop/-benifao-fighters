@@ -1,6 +1,16 @@
 // Source sheets have different grids; these indices refer to the individual
 // 400 × 360 cuts rather than to a shared, assumed sheet layout.
+const plannedPoses = {
+  idle: ["idle"], walk: ["walk-1", "walk-2", "walk-3", "walk-4"],
+  crouch: ["crouch"], jump: ["jump"], block: ["block"],
+  punch: ["punch-ready", "punch", "punch-recover"],
+  kick: ["kick-ready", "kick", "kick-recover"],
+  hit: ["hit"], down: ["down"], getup: ["getup"], victory: ["victory"],
+  special: ["special-ready", "special-1", "special-2", "special-recover"],
+} as const;
+
 export const NEW_FIGHTER_POSES = {
+  papero: plannedPoses, aitana: plannedPoses, domi: plannedPoses,
   "mad-dog": {
     idle: ["combat-01"], walk: ["move-04", "move-05", "move-06", "move-07"],
     crouch: ["move-10"], jump: ["move-12", "move-13", "move-14"], land: ["move-15"],

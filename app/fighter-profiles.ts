@@ -4,7 +4,7 @@
 
 export type ProfileFighterId =
   | "maletilla" | "vanessa" | "josevictor" | "cristian" | "cesaret" | "borja" | "bacora"
-  | "bonviure" | "elchica" | "ogalla" | "xuso" | "bomba" | "rafeta" | "tonimassama" | "nova" | "estefy" | "mad-dog" | "angerfist" | "dalmau";
+  | "bonviure" | "elchica" | "ogalla" | "xuso" | "bomba" | "rafeta" | "tonimassama" | "nova" | "estefy" | "mad-dog" | "angerfist" | "dalmau" | "papero" | "aitana" | "domi";
 
 export type PassiveId = "none" | "noise" | "rhythmRush" | "investment" | "onBeat" | "angler" | "venom" | "shieldCounter" | "heavyArmor" | "liquidCourage" | "royalFury" | "dogBite" | "berserkArmor" | "banner" | "quickTrigger" | "prismCharge" | "jungleCut";
 
@@ -24,6 +24,9 @@ export type FighterProfile = {
 };
 
 export const FIGHTER_PROFILES: Record<ProfileFighterId, FighterProfile> = {
+  papero: { power: 4, speed: 2, defense: 4, technique: 3, motto: "¡Con saco y sal!", passive: { id: "none", name: "COMBATE", description: "Golpes y defensa básicos" }, archetype: "RESISTENTE", bio: "Combate con su saco blanco y una nube de sal.", winQuotes: ["¡Sacazo y victoria!"], endingTitle: ["¡PAPERO", "CAMPEÓN!"], endingText: "Papero conquista la arena con saco y sal." },
+  aitana: { power: 3, speed: 4, defense: 3, technique: 4, motto: "¡Que baile la cuerda!", passive: { id: "none", name: "COMBATE", description: "Golpes y defensa básicos" }, archetype: "ÁGIL", bio: "Domina el alcance con su cuerda azul.", winQuotes: ["¡Otro latigazo para la colección!"], endingTitle: ["¡AITANA", "CAMPEONA!"], endingText: "Aitana domina la arena con su látigo azul." },
+  domi: { power: 4, speed: 3, defense: 3, technique: 4, motto: "Un corte decide el combate.", passive: { id: "none", name: "COMBATE", description: "Golpes y defensa básicos" }, archetype: "TÉCNICO", bio: "Ataca con precisión y barridos de katana.", winQuotes: ["¡El filo ha decidido!"], endingTitle: ["¡DOMI", "CAMPEÓN!"], endingText: "Domi se abre paso con su katana." },
   "mad-dog": { power: 3, speed: 3, defense: 3, technique: 3, motto: "Listo para luchar.", passive: { id: "none", name: "COMBATE", description: "Golpes y defensa básicos" }, archetype: "LUCHADOR", bio: "Luchador de Hardcore Fighters.", winQuotes: ["¡Victoria!"], endingTitle: ["¡VICTORIA", "HARDCORE!"], endingText: "MAD DOG gana el combate." },
   "angerfist": { power: 3, speed: 3, defense: 3, technique: 3, motto: "Listo para luchar.", passive: { id: "none", name: "COMBATE", description: "Golpes y defensa básicos" }, archetype: "LUCHADOR", bio: "Luchador de Hardcore Fighters.", winQuotes: ["¡Victoria!"], endingTitle: ["¡VICTORIA", "HARDCORE!"], endingText: "ANGERFIST gana el combate." },
   "dalmau": { power: 3, speed: 3, defense: 3, technique: 3, motto: "Listo para luchar.", passive: { id: "none", name: "COMBATE", description: "Golpes y defensa básicos" }, archetype: "LUCHADOR", bio: "Luchador de Hardcore Fighters.", winQuotes: ["¡Victoria!"], endingTitle: ["¡VICTORIA", "HARDCORE!"], endingText: "DALMAU gana el combate." },
@@ -137,7 +140,7 @@ export const pickWinQuote = (fighter: ProfileFighterId, seed: number) => {
   return quotes[Math.abs(Math.floor(seed)) % quotes.length];
 };
 
-export const RANGED_ATTACK_LABELS: Record<ProfileFighterId, [string, string]> = { "mad-dog": ["DISPARO", "MORDISCO"], angerfist: ["DISPARO", "GUADAÑA"], dalmau: ["DISPARO", "BOTELLA AL VUELO"],
+export const RANGED_ATTACK_LABELS: Record<ProfileFighterId, [string, string]> = { papero: ["SACO", "SAL"], aitana: ["LÁTIGO", "BARRIDO"], domi: ["KATANA", "GIRO"], "mad-dog": ["DISPARO", "MORDISCO"], angerfist: ["DISPARO", "GUADAÑA"], dalmau: ["DISPARO", "BOTELLA AL VUELO"],
   maletilla: ["CLORETILO", "SETAS"],
   vanessa: ["MICROS", "OREJAS"],
   josevictor: ["BOLSAS", "BILLETES"],

@@ -193,6 +193,9 @@ const ui = {
 };
 
 const characters = [
+  { id: "papero", name: "PAPERO", title: "EL SACO DE SAL", ability: "SACO DE SAL", color: "#eee5cb", image: "/assets/new-fighters/papero-draft/idle.png", specialText: "¡SACO DE SAL!", specialColor: "#eee5cb", description: "Lanza un saco de sal en arco." },
+  { id: "aitana", name: "AITANA", title: "LÁTIGO AZUL", ability: "LÁTIGO AZUL", color: "#48cfff", image: "/assets/new-fighters/aitana-draft/idle.png", specialText: "¡LÁTIGO AZUL!", specialColor: "#48cfff", description: "Un latigazo azul barre a los enemigos." },
+  { id: "domi", name: "DOMI", title: "LA KATANA", ability: "CORTE DE KATANA", color: "#d7efff", image: "/assets/new-fighters/domi-draft/idle.png", specialText: "¡BARRIDO DE KATANA!", specialColor: "#d7efff", description: "Un corte rápido de katana a corta distancia." },
   { id: "mad-dog", name: "MAD DOG", title: "LUCHADOR", ability: "MORDISCO DEL BULLDOG", color: "#eed17d", image: "/assets/new-fighters/mad-dog-cap-v1/combat-01.png", specialText: "¡MORDISCO DEL BULLDOG!", specialColor: "#eed17d", description: "El bulldog embiste a ras del suelo." },
   { id: "angerfist", name: "ANGERFIST", title: "LUCHADOR", ability: "BARRIDO DE GUADAÑA", color: "#cdb2ff", image: "/assets/new-fighters/angerfist-draft/combat-01.png", specialText: "¡BARRIDO DE GUADAÑA!", specialColor: "#cdb2ff", description: "Un barrido corto alcanza a varios enemigos cercanos." },
   { id: "dalmau", name: "DALMAU", title: "LUCHADOR", ability: "BOTELLA AL VUELO", color: "#ffa33b", image: "/assets/new-fighters/dalmau-draft/combat-01.png", specialText: "¡BOTELLA AL VUELO!", specialColor: "#ffa33b", description: "Lanza la botella de Jack Daniel’s en arco en la dirección de la puntería." },
@@ -230,7 +233,13 @@ const characters = [
 ];
 
 const atlasHeroPoses = (asset) => ({ idle: asset, walkA: asset, walkB: asset, walkC: asset, walkD: asset, walkE: asset, crouch: asset, rise: asset, fire: asset, heavyFire: asset, kick: asset, hit: asset });
+const draftHeroPoses = (id) => {
+  const frame = (name) => `/assets/new-fighters/${id}-draft/${name}.png`;
+  return { idle: frame("idle"), walkA: frame("walk-1"), walkB: frame("walk-2"), walkC: frame("walk-3"), walkD: frame("walk-4"), walkE: frame("walk-2"), crouch: frame("crouch"), rise: frame("jump"), fire: frame("special-1"), heavyFire: frame("special-2"), kick: frame("kick"), hit: frame("hit") };
+};
+
 const HERO_POSE_ASSETS = {
+  papero: draftHeroPoses("papero"), aitana: draftHeroPoses("aitana"), domi: draftHeroPoses("domi"),
   "mad-dog": {idle: "/assets/new-fighters/mad-dog-cap-v1/combat-01.png", walkA: "/assets/new-fighters/mad-dog-cap-v1/move-04.png", walkB: "/assets/new-fighters/mad-dog-cap-v1/move-05.png", walkC: "/assets/new-fighters/mad-dog-cap-v1/move-06.png", walkD: "/assets/new-fighters/mad-dog-cap-v1/move-07.png", walkE: "/assets/new-fighters/mad-dog-cap-v1/move-04.png", crouch: "/assets/new-fighters/mad-dog-cap-v1/move-10.png", rise: "/assets/new-fighters/mad-dog-cap-v1/move-13.png", fire: "/assets/new-fighters/mad-dog-cap-v1/combat-02.png", heavyFire: "/assets/new-fighters/mad-dog-cap-v1/combat-05.png", kick: "/assets/new-fighters/mad-dog-cap-v1/combat-08.png", hit: "/assets/new-fighters/mad-dog-cap-v1/combat-15.png" },
   "angerfist": {idle: "/assets/new-fighters/angerfist-draft/combat-01.png", walkA: "/assets/new-fighters/angerfist-draft/move-04.png", walkB: "/assets/new-fighters/angerfist-draft/move-05.png", walkC: "/assets/new-fighters/angerfist-draft/move-06.png", walkD: "/assets/new-fighters/angerfist-draft/move-07.png", walkE: "/assets/new-fighters/angerfist-draft/move-04.png", crouch: "/assets/new-fighters/angerfist-draft/move-10.png", rise: "/assets/new-fighters/angerfist-draft/move-13.png", fire: "/assets/new-fighters/angerfist-draft/combat-04.png", heavyFire: "/assets/new-fighters/angerfist-draft/combat-07.png", kick: "/assets/new-fighters/angerfist-draft/combat-10.png", hit: "/assets/new-fighters/angerfist-draft/combat-12.png" },
   "dalmau": {idle: "/assets/new-fighters/dalmau-draft/combat-01.png", walkA: "/assets/new-fighters/dalmau-draft/move-05.png", walkB: "/assets/new-fighters/dalmau-draft/move-06.png", walkC: "/assets/new-fighters/dalmau-draft/move-07.png", walkD: "/assets/new-fighters/dalmau-draft/move-08.png", walkE: "/assets/new-fighters/dalmau-draft/move-05.png", crouch: "/assets/new-fighters/dalmau-draft/move-16.png", rise: "/assets/new-fighters/dalmau-draft/move-12.png", fire: "/assets/new-fighters/dalmau-draft/combat-04.png", heavyFire: "/assets/new-fighters/dalmau-draft/combat-07.png", kick: "/assets/new-fighters/dalmau-draft/combat-10.png", hit: "/assets/new-fighters/dalmau-draft/combat-12.png" },
@@ -760,13 +769,17 @@ function updateSector() {
 }
 
 const equipmentSpecials = {
+  papero: { asset: "/assets/new-fighters/papero-saco.png", width: 78, height: 52, speed: 510, life: 1.05, damage: 40 },
+  aitana: { asset: "/assets/new-fighters/aitana-cuerda.png", width: 140, height: 47, speed: 520, life: .42, damage: 38 },
+  domi: { asset: `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 65"><path d="M32 44 Q89 43 144 6 Q127 37 40 53 Z" fill="#e6f7ff" stroke="#7294aa" stroke-width="3"/><path d="M30 38 L42 58" stroke="#e9bd57" stroke-width="6"/><path d="M8 59 L34 46" stroke="#372b46" stroke-width="9" stroke-linecap="round"/></svg>')}`, width: 115, height: 65, speed: 460, life: .3, damage: 44 },
+
   angerfist: { asset: "/assets/new-fighters/angerfist-guadana.webp", width: 120, height: 96, speed: 410, life: .35, damage: 38 },
   "mad-dog": { asset: "/assets/new-fighters/mad-dog-mordisco.webp", width: 100, height: 64, speed: 740, life: 1.04, damage: 42 },
   dalmau: { asset: "/assets/new-fighters/dalmau-jack-daniels.webp", width: 42, height: 58, speed: 610, life: 1.25, damage: 46 },
 };
 
 function launchEquipmentSpecial(spec, player, id) {
-  const throwing = id === "dalmau";
+  const throwing = id === "dalmau" || id === "papero";
   const aim = throwing
     ? state.van.boarded ? state.van.aim : aimDirection(player)
     : { x: player.facing, y: 0 };
@@ -778,7 +791,7 @@ function launchEquipmentSpecial(spec, player, id) {
     vx: aim.x * spec.speed, vy: throwing ? aim.y * spec.speed - 165 : 0,
     w: spec.width, h: spec.height, life: spec.life, damage: spec.damage,
     gravity: throwing ? 420 : 0, initialLife: spec.life,
-    pierces: id === "angerfist", color: state.hero.specialColor,
+    pierces: id === "angerfist" || id === "aitana" || id === "domi", color: state.hero.specialColor,
   });
   banner(state.hero.specialText, state.hero.specialColor, 950);
   blip(throwing ? 370 : 205, .12);
@@ -1159,7 +1172,7 @@ function updateBullets(dt) {
         if (!bullet.laser && !bullet.ring && !bullet.pierces) return false;
         (bullet.hits ??= new Set()).add(target);
       }
-      if (bullet.equipment === "dalmau" && bullet.y + bullet.h / 2 >= terrainAt(bullet.x)) {
+      if ((bullet.equipment === "dalmau" || bullet.equipment === "papero") && bullet.y + bullet.h / 2 >= terrainAt(bullet.x)) {
         spark(bullet.x, terrainAt(bullet.x), bullet.color, 10);
         return false;
       }

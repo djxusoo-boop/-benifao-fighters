@@ -10,6 +10,7 @@ import { NEW_FIGHTER_POSES, newFighterFrame } from "./new-fighter-poses";
 
 const draftFrames = (id: keyof typeof NEW_FIGHTER_POSES) => [...new Set(Object.values(NEW_FIGHTER_POSES[id]).flat().map(frame => newFighterFrame(id, frame)))];
 export const FIGHTER_FRAMES = {
+  papero: draftFrames("papero"), aitana: draftFrames("aitana"), domi: draftFrames("domi"),
   "mad-dog": [...draftFrames("mad-dog"), "/assets/new-fighters/mad-dog-mordisco.webp"], angerfist: draftFrames("angerfist"), dalmau: draftFrames("dalmau"),
   maletilla: [
     ...normalized("maletilla", ["maletilla-00", "maletilla-01", "maletilla-02", "maletilla-03", "maletilla-06", "maletilla-07-clean-v1", "maletilla-08", "maletilla-09-clean-v1", "maletilla-extra-09-knockdown-v2", "maletilla-extra-10-defeated-v2"]),

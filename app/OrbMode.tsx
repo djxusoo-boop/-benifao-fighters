@@ -7,9 +7,10 @@ import FighterWalkLayers from "./FighterWalkLayers";
 import TouchStick from "./TouchStick";
 import { trackHeldPointer } from "./touch-joystick.mjs";
 import { canvasResolutionScale } from "./mobile-resources.mjs";
+import { ADVENTURE_EQUIPMENT } from "./adventure-equipment";
 import { preloadCoopFrames } from "./coop-preload";
 
-type FighterId = "maletilla" | "vanessa" | "josevictor" | "cristian" | "cesaret" | "borja" | "bacora" | "bonviure" | "elchica" | "ogalla" | "xuso" | "bomba" | "rafeta" | "tonimassama" | "nova" | "estefy" | "mad-dog" | "angerfist" | "dalmau";
+type FighterId = "maletilla" | "vanessa" | "josevictor" | "cristian" | "cesaret" | "borja" | "bacora" | "bonviure" | "elchica" | "ogalla" | "xuso" | "bomba" | "rafeta" | "tonimassama" | "nova" | "estefy" | "mad-dog" | "angerfist" | "dalmau" | "papero" | "aitana" | "domi";
 const FIRE_KEYS = new Set(["arrowup", "w", "1", "2", "3", "4", "h", "j", "k", "l", " ", "enter"]);
 
 type OrbStatus = "playing" | "won" | "lost";
@@ -67,7 +68,7 @@ type OrbModeProps = {
 
 const MAX_LIVES = 8;
 const MAX_ORB_WAVES = 6;
-const ORB_WEAPONS: Record<FighterId, string> = { "mad-dog": "/assets/new-fighters/tonimassama-bullet.svg", angerfist: "/assets/new-fighters/tonimassama-bullet.svg", dalmau: "/assets/new-fighters/tonimassama-bullet.svg",
+const ORB_WEAPONS: Record<FighterId, string> = { papero: ADVENTURE_EQUIPMENT.salt.asset, aitana: ADVENTURE_EQUIPMENT.whip.asset, domi: ADVENTURE_EQUIPMENT.katana.asset, "mad-dog": "/assets/new-fighters/tonimassama-bullet.svg", angerfist: "/assets/new-fighters/tonimassama-bullet.svg", dalmau: "/assets/new-fighters/tonimassama-bullet.svg",
   maletilla: "/assets/mobile/cloretilo-projectile-v1.webp",
   vanessa: "/assets/microphone-attack-mobile.webp",
   josevictor: "/assets/josevictor/money-tube.webp",
@@ -169,7 +170,7 @@ export default function OrbMode({ fighter, fighterName, soundOn, difficulty, cam
     let powerCallUntil = 0;
     const resolveAsset = (source: string) => {
       const resolver = (globalThis as typeof globalThis & { __asset?: (src: string) => string }).__asset;
-      return typeof resolver === "function" ? resolver(source) : source;
+      return source.startsWith("data:") ? source : typeof resolver === "function" ? resolver(source) : source;
     };
     const projectileImage = new Image();
     projectileImage.src = resolveAsset(ORB_WEAPONS[fighter]);
@@ -796,7 +797,7 @@ export default function OrbMode({ fighter, fighterName, soundOn, difficulty, cam
       </div>
 
       <div ref={heroRef} className={`orb-hero ${fighter} ${status === "won" ? "orb-victory-dance" : status === "lost" ? "orb-defeated" : ""}`} data-direction="right" style={{ left: "50%" }} aria-label={`${fighterName}, jugador`} role="img">
-        <div ref={heroArtRef} className={`fighter-art ${fighter} orb-held face-right`}>{fighter !== "elchica" && fighter !== "ogalla" && <FighterWalkLayers />}</div>
+        <div ref={heroArtRef} className={`fighter-art ${fighter} orb-held face-right`}>{fighter !== "elchica" && fighter !== "ogalla" && fighter !== "papero" && fighter !== "aitana" && fighter !== "domi" && <FighterWalkLayers />}</div>
       </div>
 
       <div className="orb-instructions">A / D PARA MOVER · MANTÉN ESPACIO, J O K PARA DISPARAR · ESC PARA SALIR</div>

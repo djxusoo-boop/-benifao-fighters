@@ -23,3 +23,24 @@
 #game .coop-mode.coop-shake-strong, #game .orb-mode.orb-shake-strong { animation:mode-shake-strong 300ms linear; }
 @keyframes mode-shake { 0%,100% { translate:0 0; } 25% { translate:-4px 2px; } 50% { translate:4px -2px; } 75% { translate:-3px -1px; } }
 @keyframes mode-shake-strong { 0%,100% { translate:0 0; } 15% { translate:-9px 4px; } 35% { translate:8px -5px; } 55% { translate:-6px 3px; } 75% { translate:5px -2px; } 90% { translate:-2px 1px; } }
+
+/* papero: artwork scoped to Rompeobjetos. */
+#game .orb-mode .orb-hero.papero .fighter-art.papero { background: url("/assets/new-fighters/papero-draft/idle.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .orb-mode .orb-hero.papero.orb-firing .fighter-art.papero { background: url("/assets/new-fighters/papero-draft/special-1.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .orb-mode .orb-hero.papero.orb-defeated .fighter-art.papero { background: url("/assets/new-fighters/papero-draft/down.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .orb-mode .orb-hero.papero.orb-victory-dance .fighter-art.papero { background: url("/assets/new-fighters/papero-draft/getup.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .orb-mode .orb-hero.papero.orb-moving:not(.orb-firing) .fighter-art.papero { animation: coop-walk-papero 560ms steps(1,end) infinite !important; }
+
+/* aitana: artwork scoped to Rompeobjetos. */
+#game .orb-mode .orb-hero.aitana .fighter-art.aitana { background: url("/assets/new-fighters/aitana-draft/idle.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .orb-mode .orb-hero.aitana.orb-firing .fighter-art.aitana { background: url("/assets/new-fighters/aitana-draft/special-1.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .orb-mode .orb-hero.aitana.orb-defeated .fighter-art.aitana { background: url("/assets/new-fighters/aitana-draft/down.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .orb-mode .orb-hero.aitana.orb-victory-dance .fighter-art.aitana { background: url("/assets/new-fighters/aitana-draft/getup.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .orb-mode .orb-hero.aitana.orb-moving:not(.orb-firing) .fighter-art.aitana { animation: coop-walk-aitana 560ms steps(1,end) infinite !important; }
+
+/* domi: artwork scoped to Rompeobjetos. */
+#game .orb-mode .orb-hero.domi .fighter-art.domi { background: url("/assets/new-fighters/domi-draft/idle.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .orb-mode .orb-hero.domi.orb-firing .fighter-art.domi { background: url("/assets/new-fighters/domi-draft/special-1.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .orb-mode .orb-hero.domi.orb-defeated .fighter-art.domi { background: url("/assets/new-fighters/domi-draft/down.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .orb-mode .orb-hero.domi.orb-victory-dance .fighter-art.domi { background: url("/assets/new-fighters/domi-draft/getup.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .orb-mode .orb-hero.domi.orb-moving:not(.orb-firing) .fighter-art.domi { animation: coop-walk-domi 560ms steps(1,end) infinite !important; }

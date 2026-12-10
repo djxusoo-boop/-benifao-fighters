@@ -22,7 +22,7 @@ import { markFrameLoaded } from "./frame-registry";
 import { isAppleMobile, retainPreloadImage } from "./mobile-resources.mjs";
 import { spookyContact, spookyPath } from "./spooky-path.mjs";
 import { FIGHTER_FRAMES } from "./fighter-frames";
-import { advanceCombatStride, advanceWalkPhase, attackFacesTarget, clampFighterStep, combatApproachGap, combatContact, directionToOpponent, EQUIPMENT_STRIKES, equipmentStrike, equipmentStrikePath, fighterAttackRange, shieldCrossedTarget, shieldThrowPath, weaponEndpoint, visibleFighterBounds } from "./combat-contact.mjs";
+import { advanceCombatStride, advanceWalkPhase, attackFacesTarget, clampFighterStep, combatApproachGap, combatContact, directionToOpponent, EQUIPMENT_STRIKES, equipmentJumpedOver, equipmentStrike, equipmentStrikePath, fighterAttackRange, shieldCrossedTarget, shieldThrowPath, weaponEndpoint, visibleFighterBounds } from "./combat-contact.mjs";
 import { joystickIntent, trackHeldPointer } from "./touch-joystick.mjs";
 import GameErrorBoundary from "./GameErrorBoundary";
 import LobbyJump from "./LobbyJump";
@@ -35,7 +35,7 @@ import LobbyEditor, { DEFAULT_LOBBY_DESIGN, type LobbyDesign } from "./LobbyEdit
 import GameDiagnostics from "./GameDiagnostics";
 import { arrangedOrder } from "./lobby-order.mjs";
 
-type FighterId = "maletilla" | "vanessa" | "josevictor" | "cristian" | "cesaret" | "borja" | "bacora" | "bonviure" | "elchica" | "ogalla" | "xuso" | "bomba" | "rafeta" | "tonimassama" | "nova" | "estefy" | "mad-dog" | "angerfist" | "dalmau";
+type FighterId = "maletilla" | "vanessa" | "josevictor" | "cristian" | "cesaret" | "borja" | "bacora" | "bonviure" | "elchica" | "ogalla" | "xuso" | "bomba" | "rafeta" | "tonimassama" | "nova" | "estefy" | "mad-dog" | "angerfist" | "dalmau" | "papero" | "aitana" | "domi";
 type Phase = "select" | "intro" | "fight" | "ko" | "over" | "orbs" | "platform" | "coop" | "prison-slug" | "campaign-final";
 type Action = "idle" | "walk" | "dash" | "dodge" | "crouch" | "punch" | "kick" | "special" | "jump" | "block" | "hit" | "launched" | "knockdown" | "getup";
 type Side = "player" | "cpu";
@@ -127,6 +127,9 @@ function impactOnTarget(game: GameState, target: Side, guarded = false, low = fa
 }
 
 const FIGHTERS: Record<FighterId, { name: string; title: string; specialOne: string; specialTwo: string; color: string }> = {
+  papero: { name: "PAPERO", title: "EL DEL SACO", specialOne: "SACAZO", specialTwo: "NUBE DE SAL", color: "#f2e7cb" },
+  aitana: { name: "AITANA", title: "EL LÁTIGO AZUL", specialOne: "LATIGAZO AZUL", specialTwo: "BARRIDO DE CUERDA", color: "#55c8ff" },
+  domi: { name: "DOMI", title: "FILO DE ACERO", specialOne: "CORTE DE KATANA", specialTwo: "TAJO DESCENDENTE", color: "#f46b72" },
   "mad-dog": { name: "MAD DOG", title: "", specialOne: "EMBESTIDA DEL BULLDOG", specialTwo: "MORDISCO DEL BULLDOG", color: "#eed17d" },
   "angerfist": { name: "ANGERFIST", title: "", specialOne: "TAJO DE GUADAÑA", specialTwo: "BARRIDO DE GUADAÑA", color: "#cdb2ff" },
   "dalmau": { name: "DALMAU", title: "", specialOne: "GOLPE DE BOTELLA", specialTwo: "BOTELLA AL VUELO", color: "#ffa33b" },
@@ -172,10 +175,11 @@ const FIGHTERS: Record<FighterId, { name: string; title: string; specialOne: str
   estefy: { name: "ESTEFY", title: "LA CAPITANA DEL MACHETE", specialOne: "MACHETAZO", specialTwo: "TORMENTA DE HOJAS", color: "#ffd21f" },
 };
 
-const FIGHTER_ORDER: FighterId[] = ["maletilla", "vanessa", "josevictor", "cristian", "borja", "bacora", "bonviure", "elchica", "ogalla", "xuso", "bomba", "rafeta", "tonimassama", "nova", "estefy", "mad-dog", "angerfist", "dalmau"];
+const FIGHTER_ORDER: FighterId[] = ["maletilla", "vanessa", "josevictor", "cristian", "borja", "bacora", "bonviure", "elchica", "ogalla", "xuso", "bomba", "rafeta", "tonimassama", "nova", "estefy", "mad-dog", "angerfist", "dalmau", "papero", "aitana", "domi"];
 const MODE_ORDER = ["arcade", "fight", "coop", "orbs", "central", "slug", "tournament", "training", "ranking", "moves", "profile"] as const;
 type LobbyModeId = typeof MODE_ORDER[number];
 const SHORT_SPECIALS: Record<FighterId, [string, string]> = {
+  papero: ["SACAZO", "SAL"], aitana: ["LÁTIGO", "BARRIDO"], domi: ["CORTE", "TAJO"],
   "mad-dog": ["EMBESTIDA", "MORDISCO"], angerfist: ["TAJO", "BARRIDO"], dalmau: ["BOTELLA", "LANZAR"],
   maletilla: ["CLORETILO", "SETAS"], vanessa: ["MICRO", "OREJAS"],
   josevictor: ["BOLSAS", "BILLETES"], cristian: ["VINILOS", "KRK 8"],
@@ -260,6 +264,9 @@ const lobbyDesignFrom = (value: unknown): LobbyDesign => {
 };
 
 const specialFor = (fighter: FighterId, level: Exclude<AttackLevel, 0>): SpecialMove => {
+  if (fighter === "papero") return level === 1 ? "sackStrike" : "saltCloud";
+  if (fighter === "aitana") return level === 1 ? "ropeCrack" : "ropeSweep";
+  if (fighter === "domi") return level === 1 ? "katanaCut" : "katanaSpin";
   if (fighter === "angerfist") return level === 1 ? "scytheCut" : "scytheSweep";
   if (fighter === "mad-dog") return level === 1 ? "bulldogCharge" : "bulldogBite";
   if (fighter === "dalmau") return level === 1 ? "bottleStrike" : "bottleThrow";
@@ -282,6 +289,7 @@ const specialFor = (fighter: FighterId, level: Exclude<AttackLevel, 0>): Special
 };
 
 const MOVE_LABELS: Record<SpecialMove, string> = {
+  sackStrike: "¡SACAZO!", saltCloud: "¡NUBE DE SAL!", ropeCrack: "¡LATIGAZO AZUL!", ropeSweep: "¡BARRIDO DE CUERDA!", katanaCut: "¡CORTE DE KATANA!", katanaSpin: "¡TAJO DESCENDENTE!",
   scytheCut: "¡TAJO DE GUADAÑA!", scytheSweep: "¡BARRIDO DE GUADAÑA!",
   bulldogCharge: "¡EMBESTIDA DEL BULLDOG!", bulldogBite: "¡MORDISCO DEL BULLDOG!",
   bottleStrike: "¡GOLPE DE BOTELLA!", bottleThrow: "¡BOTELLA AL VUELO!",
@@ -303,6 +311,9 @@ const MOVE_LABELS: Record<SpecialMove, string> = {
 };
 
 const MOVE_ASSETS: Record<SpecialMove, string> = {
+  sackStrike: "/assets/new-fighters/papero-draft/special-1.png", saltCloud: "/assets/new-fighters/papero-draft/special-2.png",
+  ropeCrack: "/assets/new-fighters/aitana-draft/special-1.png", ropeSweep: "/assets/new-fighters/aitana-draft/special-2.png",
+  katanaCut: "/assets/new-fighters/domi-draft/special-1.png", katanaSpin: "/assets/new-fighters/domi-draft/special-2.png",
   scytheCut: "/assets/new-fighters/angerfist-guadana.webp", scytheSweep: "/assets/new-fighters/angerfist-guadana.webp",
   bulldogCharge: "/assets/new-fighters/mad-dog-bulldog.webp", bulldogBite: "/assets/new-fighters/mad-dog-bulldog.webp",
   bottleStrike: "/assets/new-fighters/dalmau-jack-daniels.webp", bottleThrow: "/assets/new-fighters/dalmau-jack-daniels.webp",
@@ -463,7 +474,7 @@ function SpecialEffect({ move, side, origin, target, arenaWidth, direction, airb
       <b className="move-callout">{MOVE_LABELS[move]}</b>
       {equipment.travel
         ? <span className={`equipment-flight ${dog ? "equipment-dog" : "equipment-bottle"}`}><img src={asset} alt="" /></span>
-        : <span className="equipment-sweep" style={{ left: `${Math.min(origin, end)}%`, width: `${Math.abs(end - origin)}%`, top: airborne ? "38%" : move === "scytheSweep" ? "67%" : "49%" }} />}
+        : <span className="equipment-sweep" style={{ left: `${Math.min(origin, end)}%`, width: `${Math.abs(end - origin)}%`, top: airborne ? "38%" : (move === "scytheSweep" || move === "ropeSweep") ? "67%" : "49%" }} />}
     </div>;
   }
   const endpoint = weaponEndpoint(move, origin, target, airborne);
@@ -603,7 +614,7 @@ function FightScene({ view, playerFighterRef, cpuFighterRef }: { view: FightView
             <div className="fighter-motion">{superAnim.player && (
               <span className="super-body" aria-hidden="true" style={{ height: `${SUPER_ANIM[superAnim.player.fighter].size * 100}%`, bottom: `${SUPER_ANIM[superAnim.player.fighter].bottom * 100}%`, backgroundImage: `url("${superFrame(superAnim.player.fighter, superAnim.player.frame)}")` }} />
             )}<div className="fighter-pose">
-              <div className={`fighter-art ${selected} ${facing.player}`}>{!(["cesaret", "borja", "bacora", "bonviure", "elchica", "ogalla", "xuso", "bomba", "rafeta", "tonimassama"] as FighterId[]).includes(selected) && <FighterWalkLayers />}</div>
+              <div className={`fighter-art ${selected} ${facing.player}`}>{!(["cesaret", "borja", "bacora", "bonviure", "elchica", "ogalla", "xuso", "bomba", "rafeta", "tonimassama", "papero", "aitana", "domi"] as FighterId[]).includes(selected) && <FighterWalkLayers />}</div>
               {stunned.player && <b className="stun-word">★ ¡MAREADO! ★</b>}
               {passiveBadge.player && <b key={passiveBadge.player.id} className="passive-word">{passiveBadge.player.text}</b>}
               {immuneClock < immuneUntil.player && <b className="immune-word">INMUNE · {Math.max(1, Math.ceil((immuneUntil.player - immuneClock) / 1000))}s</b>}
@@ -616,7 +627,7 @@ function FightScene({ view, playerFighterRef, cpuFighterRef }: { view: FightView
             <div className="fighter-motion">{superAnim.cpu && (
               <span className="super-body" aria-hidden="true" style={{ height: `${SUPER_ANIM[superAnim.cpu.fighter].size * 100}%`, bottom: `${SUPER_ANIM[superAnim.cpu.fighter].bottom * 100}%`, backgroundImage: `url("${superFrame(superAnim.cpu.fighter, superAnim.cpu.frame)}")` }} />
             )}<div className="fighter-pose">
-              <div className={`fighter-art ${opponent} ${facing.cpu}`}>{!(["cesaret", "borja", "bacora", "bonviure", "elchica", "ogalla", "xuso", "bomba", "rafeta", "tonimassama"] as FighterId[]).includes(opponent) && <FighterWalkLayers />}</div>
+              <div className={`fighter-art ${opponent} ${facing.cpu}`}>{!(["cesaret", "borja", "bacora", "bonviure", "elchica", "ogalla", "xuso", "bomba", "rafeta", "tonimassama", "papero", "aitana", "domi"] as FighterId[]).includes(opponent) && <FighterWalkLayers />}</div>
               {stunned.cpu && <b className="stun-word">★ ¡MAREADO! ★</b>}
               {passiveBadge.cpu && <b key={passiveBadge.cpu.id} className="passive-word">{passiveBadge.cpu.text}</b>}
               {immuneClock < immuneUntil.cpu && <b className="immune-word">INMUNE · {Math.max(1, Math.ceil((immuneUntil.cpu - immuneClock) / 1000))}s</b>}
@@ -1841,9 +1852,8 @@ function Home() {
             side === "player" ? snapshot.cpuX : snapshot.playerX,
             targetX, attackDirection, spookyMove,
           );
-          const lowEquipment = specialMove === "scytheSweep" || specialMove === "bulldogCharge" || specialMove === "bulldogBite";
           const targetAirborne = targetSide === "cpu" ? impactSnapshot.cpuAirborne : impactSnapshot.playerAirborne;
-          const jumpedOver = lowEquipment && !airborne && targetAirborne;
+          const jumpedOver = equipmentJumpedOver(specialMove, airborne, targetAirborne);
           const contact = combatContact({
             inFront: !jumpedOver && !DOWNED_ACTIONS.has(liveTargetAction) && (shieldPath ? shieldContact : spookyMove ? Boolean(spookyHit) : targetIsInFront),
             distance: spookyMove || shieldPath ? 0 : equipmentTarget !== null ? Math.abs(targetX - equipmentTarget) : weaponEnd === null ? liveDistance : Math.abs(targetX - castOrigin),

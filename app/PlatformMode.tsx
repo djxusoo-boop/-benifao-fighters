@@ -9,7 +9,7 @@ import { canvasResolutionScale } from "./mobile-resources.mjs";
 import { ADVENTURE_EQUIPMENT, adventureEquipment, type AdventureEquipment } from "./adventure-equipment";
 import { RANGED_ATTACK_LABELS } from "./fighter-profiles";
 
-type FighterId = "maletilla" | "vanessa" | "josevictor" | "cristian" | "cesaret" | "borja" | "bacora" | "bonviure" | "elchica" | "ogalla" | "xuso" | "bomba" | "rafeta" | "tonimassama" | "nova" | "estefy" | "mad-dog" | "angerfist" | "dalmau";
+type FighterId = "maletilla" | "vanessa" | "josevictor" | "cristian" | "cesaret" | "borja" | "bacora" | "bonviure" | "elchica" | "ogalla" | "xuso" | "bomba" | "rafeta" | "tonimassama" | "nova" | "estefy" | "mad-dog" | "angerfist" | "dalmau" | "papero" | "aitana" | "domi";
 type AdventureStatus = "map" | "playing" | "level-complete" | "won" | "lost";
 type HeroPose = "idle" | "walkA" | "walkB" | "walkC" | "walkD" | "walkE" | "crouch" | "rise" | "fire" | "heavyFire" | "kick" | "hit";
 type EnemyKind = "walker" | "runner" | "heavy" | "hopper" | "shooter" | "flyer" | "charger" | "miniboss" | "boss";
@@ -83,9 +83,10 @@ type LevelDefinition = {
   gates?: BattleGate[];
 };
 
-const ATTACK_LABELS = { ...RANGED_ATTACK_LABELS, xuso: ["SPOOKY", "SPOOKY"] };
+const ATTACK_LABELS = { ...RANGED_ATTACK_LABELS, papero: ["SACO", "SACO DE SAL"], aitana: ["GOLPE", "LÁTIGO AZUL"], domi: ["CORTE", "KATANA"], xuso: ["SPOOKY", "SPOOKY"] };
 const CLASSIC_PLATFORM_FIGHTERS = new Set<FighterId>(["maletilla", "vanessa", "josevictor", "cristian"]);
 const ATTACK_CALLOUTS: Record<FighterId, readonly [string, string]> = {
+  papero: ["SACO DE SAL", "SACO DE SAL"], aitana: ["GOLPE", "LÁTIGO AZUL"], domi: ["CORTE", "BARRIDO DE KATANA"],
   maletilla: ["TRIPLE CLORETILO", "TORMENTA DE SETAS"],
   vanessa: ["TRIPLE MICRO", "OREJAS AL VUELO"],
   josevictor: ["BOLSAS AL VUELO", "TUBOS DE BILLETES"],
@@ -499,7 +500,13 @@ const atlasHeroPoses = (asset: string): Record<HeroPose, string> => ({
   crouch: asset, rise: asset, fire: asset, heavyFire: asset, kick: asset, hit: asset,
 });
 
+const draftHeroPoses = (id: "papero" | "aitana" | "domi"): Record<HeroPose, string> => {
+  const frame = (name: string) => `/assets/new-fighters/${id}-draft/${name}.png`;
+  return { idle: frame("idle"), walkA: frame("walk-1"), walkB: frame("walk-2"), walkC: frame("walk-3"), walkD: frame("walk-4"), walkE: frame("walk-2"), crouch: frame("crouch"), rise: frame("jump"), fire: frame("special-1"), heavyFire: frame("special-2"), kick: frame("kick"), hit: frame("hit") };
+};
+
 const HERO_POSE_ASSETS: Record<FighterId, Record<HeroPose, string>> = {
+  papero: draftHeroPoses("papero"), aitana: draftHeroPoses("aitana"), domi: draftHeroPoses("domi"),
   "mad-dog": {idle: "/assets/new-fighters/mad-dog-cap-v1/combat-01.png", walkA: "/assets/new-fighters/mad-dog-cap-v1/move-04.png", walkB: "/assets/new-fighters/mad-dog-cap-v1/move-05.png", walkC: "/assets/new-fighters/mad-dog-cap-v1/move-06.png", walkD: "/assets/new-fighters/mad-dog-cap-v1/move-07.png", walkE: "/assets/new-fighters/mad-dog-cap-v1/move-04.png", crouch: "/assets/new-fighters/mad-dog-cap-v1/move-10.png", rise: "/assets/new-fighters/mad-dog-cap-v1/move-13.png", fire: "/assets/new-fighters/mad-dog-cap-v1/combat-02.png", heavyFire: "/assets/new-fighters/mad-dog-cap-v1/combat-05.png", kick: "/assets/new-fighters/mad-dog-cap-v1/combat-08.png", hit: "/assets/new-fighters/mad-dog-cap-v1/combat-15.png" },
   "angerfist": {idle: "/assets/new-fighters/angerfist-draft/combat-01.png", walkA: "/assets/new-fighters/angerfist-draft/move-04.png", walkB: "/assets/new-fighters/angerfist-draft/move-05.png", walkC: "/assets/new-fighters/angerfist-draft/move-06.png", walkD: "/assets/new-fighters/angerfist-draft/move-07.png", walkE: "/assets/new-fighters/angerfist-draft/move-04.png", crouch: "/assets/new-fighters/angerfist-draft/move-10.png", rise: "/assets/new-fighters/angerfist-draft/move-13.png", fire: "/assets/new-fighters/angerfist-draft/combat-04.png", heavyFire: "/assets/new-fighters/angerfist-draft/combat-07.png", kick: "/assets/new-fighters/angerfist-draft/combat-10.png", hit: "/assets/new-fighters/angerfist-draft/combat-12.png" },
   "dalmau": {idle: "/assets/new-fighters/dalmau-draft/combat-01.png", walkA: "/assets/new-fighters/dalmau-draft/move-05.png", walkB: "/assets/new-fighters/dalmau-draft/move-06.png", walkC: "/assets/new-fighters/dalmau-draft/move-07.png", walkD: "/assets/new-fighters/dalmau-draft/move-08.png", walkE: "/assets/new-fighters/dalmau-draft/move-05.png", crouch: "/assets/new-fighters/dalmau-draft/move-16.png", rise: "/assets/new-fighters/dalmau-draft/move-12.png", fire: "/assets/new-fighters/dalmau-draft/combat-04.png", heavyFire: "/assets/new-fighters/dalmau-draft/combat-07.png", kick: "/assets/new-fighters/dalmau-draft/combat-10.png", hit: "/assets/new-fighters/dalmau-draft/combat-12.png" },
@@ -760,7 +767,7 @@ export default function PlatformMode({ fighter, fighterName, soundOn, difficulty
 
     const loadImage = (key: string, source: string) => {
       const resolver = (globalThis as typeof globalThis & { __asset?: (src: string) => string }).__asset;
-      const resolvedSource = typeof resolver === "function" ? resolver(source) : source;
+      const resolvedSource = source.startsWith("data:") ? source : typeof resolver === "function" ? resolver(source) : source;
       const existing = Object.values(images).find((loaded) => loaded.src === resolvedSource);
       if (existing) {
         images[key] = existing;
@@ -1103,19 +1110,19 @@ export default function PlatformMode({ fighter, fighterName, soundOn, difficulty
       const direction = player.facing;
       const startX = player.x + player.width / 2 + direction * 28;
       const startY = player.y + 36;
-      if (level === 2 && equipmentKind) {
+      if (equipmentKind && (level === 2 || fighter === "papero" || fighter === "aitana" || fighter === "domi")) {
         const gear = ADVENTURE_EQUIPMENT[equipmentKind];
-        const shortSwing = equipmentKind === "scythe";
+        const shortSwing = equipmentKind === "scythe" || equipmentKind === "whip" || equipmentKind === "katana";
         projectiles.push({
           x: startX,
           y: equipmentKind === "bulldog" ? player.y + player.height - gear.size * .36 : startY,
           vx: direction * gear.speed,
-          vy: equipmentKind === "whiskey" ? -190 : 0,
+          vy: equipmentKind === "whiskey" || equipmentKind === "salt" ? -190 : 0,
           rotation: shortSwing ? direction * .65 : 0,
           size: gear.size,
           kind: equipmentKind,
           expiresAt: now + (shortSwing ? 325 : equipmentKind === "bulldog" ? 860 : 1030),
-          hitEnemies: shortSwing ? new Set() : undefined,
+          hitEnemies: shortSwing && level === 2 ? new Set() : undefined,
         });
         playTone(shortSwing ? 285 : 205, 0.14, "triangle");
       } else if (fighter === "cesaret" || fighter === "borja" || fighter === "bacora" || fighter === "bonviure" || fighter === "elchica" || fighter === "ogalla" || fighter === "xuso" || fighter === "bomba" || fighter === "rafeta" || fighter === "tonimassama") {
@@ -1707,8 +1714,8 @@ export default function PlatformMode({ fighter, fighterName, soundOn, difficulty
         const previousY = projectile.y;
         projectile.x += projectile.vx * dt;
         projectile.y += projectile.vy * dt;
-        const stable = projectile.kind === "bulldog" || projectile.kind === "scythe";
-        const gravity = projectile.kind === "scythe" ? 0 : projectile.kind === "bulldog" ? 920 : projectile.kind === "whiskey" ? 560
+        const stable = projectile.kind === "bulldog" || projectile.kind === "scythe" || projectile.kind === "whip" || projectile.kind === "katana";
+        const gravity = (projectile.kind === "scythe" || projectile.kind === "whip" || projectile.kind === "katana") ? 0 : projectile.kind === "bulldog" ? 920 : projectile.kind === "whiskey" || projectile.kind === "salt" ? 560
           : projectile.kind === "bottle" || projectile.kind === "jager" ? 180
           : projectile.kind === "mushroom" ? 420 : projectile.kind === "artichokes" ? 260 : 35;
         projectile.vy += gravity * dt;
@@ -2271,7 +2278,7 @@ export default function PlatformMode({ fighter, fighterName, soundOn, difficulty
         context.rotate(projectile.rotation);
         context.shadowColor = projectile.kind === "bottle" || projectile.kind === "mushroom" ? "#ff9b35" : "#ff4f9b";
         context.shadowBlur = 16;
-        const flip = (projectile.kind === "bulldog" || projectile.kind === "scythe") && projectile.vx < 0;
+        const flip = (projectile.kind === "bulldog" || projectile.kind === "scythe" || projectile.kind === "whip" || projectile.kind === "katana") && projectile.vx < 0;
         const alpha = projectile.struck && projectile.expiresAt !== undefined ? clamp((projectile.expiresAt - now) / 90, 0, 1) : 1;
         drawImageContained(images[`weapon-${projectile.kind}`], -projectile.size / 2, -projectile.size / 2, projectile.size, projectile.size, flip, alpha);
         context.restore();

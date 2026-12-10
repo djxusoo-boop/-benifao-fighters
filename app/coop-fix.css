@@ -94,3 +94,54 @@
 #game .coop-mode .coop-player.invulnerable:not(.down) .coop-player-art { animation-name:none; }
 #game .coop-mode .coop-player.invulnerable:not(.down) { animation:coop-iframes 160ms steps(2,end) infinite!important; }
 @keyframes coop-iframes { 0% { opacity:1; } 50% { opacity:.55; } }
+
+/* papero: artwork scoped to cooperative mode. */
+#game .coop-mode .coop-player.papero .coop-player-art { background: url("/assets/new-fighters/papero-draft/idle.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .coop-mode .coop-player.papero.fire .coop-player-art { background: url("/assets/new-fighters/papero-draft/special-1.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .coop-mode .coop-player.papero.special .coop-player-art { background: url("/assets/new-fighters/papero-draft/special-2.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .coop-mode .coop-player.papero.jump .coop-player-art { background: url("/assets/new-fighters/papero-draft/jump.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .coop-mode .coop-player.papero.dodge .coop-player-art { background: url("/assets/new-fighters/papero-draft/crouch.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .coop-mode .coop-player.papero.hit .coop-player-art { background: url("/assets/new-fighters/papero-draft/hit.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .coop-mode .coop-player.papero.down .coop-player-art { background: url("/assets/new-fighters/papero-draft/down.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .coop-mode .coop-player.papero.revive .coop-player-art { background: url("/assets/new-fighters/papero-draft/getup.png") center bottom / contain no-repeat !important; animation: none !important; }
+@keyframes coop-walk-papero {
+  0%, 24.9% { background-image: url("/assets/new-fighters/papero-draft/walk-1.png"); }
+  25%, 49.9% { background-image: url("/assets/new-fighters/papero-draft/walk-2.png"); }
+  50%, 74.9% { background-image: url("/assets/new-fighters/papero-draft/walk-3.png"); }
+  75%, 99.9% { background-image: url("/assets/new-fighters/papero-draft/walk-4.png"); }
+}
+#game .coop-mode .coop-player.papero.walk:not(.airborne) .coop-player-art { animation: coop-walk-papero 560ms steps(1,end) infinite !important; }
+
+/* aitana: artwork scoped to cooperative mode. */
+#game .coop-mode .coop-player.aitana .coop-player-art { background: url("/assets/new-fighters/aitana-draft/idle.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .coop-mode .coop-player.aitana.fire .coop-player-art { background: url("/assets/new-fighters/aitana-draft/special-1.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .coop-mode .coop-player.aitana.special .coop-player-art { background: url("/assets/new-fighters/aitana-draft/special-2.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .coop-mode .coop-player.aitana.jump .coop-player-art { background: url("/assets/new-fighters/aitana-draft/jump.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .coop-mode .coop-player.aitana.dodge .coop-player-art { background: url("/assets/new-fighters/aitana-draft/crouch.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .coop-mode .coop-player.aitana.hit .coop-player-art { background: url("/assets/new-fighters/aitana-draft/hit.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .coop-mode .coop-player.aitana.down .coop-player-art { background: url("/assets/new-fighters/aitana-draft/down.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .coop-mode .coop-player.aitana.revive .coop-player-art { background: url("/assets/new-fighters/aitana-draft/getup.png") center bottom / contain no-repeat !important; animation: none !important; }
+@keyframes coop-walk-aitana {
+  0%, 24.9% { background-image: url("/assets/new-fighters/aitana-draft/walk-1.png"); }
+  25%, 49.9% { background-image: url("/assets/new-fighters/aitana-draft/walk-2.png"); }
+  50%, 74.9% { background-image: url("/assets/new-fighters/aitana-draft/walk-3.png"); }
+  75%, 99.9% { background-image: url("/assets/new-fighters/aitana-draft/walk-4.png"); }
+}
+#game .coop-mode .coop-player.aitana.walk:not(.airborne) .coop-player-art { animation: coop-walk-aitana 560ms steps(1,end) infinite !important; }
+
+/* domi: artwork scoped to cooperative mode. */
+#game .coop-mode .coop-player.domi .coop-player-art { background: url("/assets/new-fighters/domi-draft/idle.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .coop-mode .coop-player.domi.fire .coop-player-art { background: url("/assets/new-fighters/domi-draft/special-1.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .coop-mode .coop-player.domi.special .coop-player-art { background: url("/assets/new-fighters/domi-draft/special-2.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .coop-mode .coop-player.domi.jump .coop-player-art { background: url("/assets/new-fighters/domi-draft/jump.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .coop-mode .coop-player.domi.dodge .coop-player-art { background: url("/assets/new-fighters/domi-draft/crouch.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .coop-mode .coop-player.domi.hit .coop-player-art { background: url("/assets/new-fighters/domi-draft/hit.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .coop-mode .coop-player.domi.down .coop-player-art { background: url("/assets/new-fighters/domi-draft/down.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .coop-mode .coop-player.domi.revive .coop-player-art { background: url("/assets/new-fighters/domi-draft/getup.png") center bottom / contain no-repeat !important; animation: none !important; }
+@keyframes coop-walk-domi {
+  0%, 24.9% { background-image: url("/assets/new-fighters/domi-draft/walk-1.png"); }
+  25%, 49.9% { background-image: url("/assets/new-fighters/domi-draft/walk-2.png"); }
+  50%, 74.9% { background-image: url("/assets/new-fighters/domi-draft/walk-3.png"); }
+  75%, 99.9% { background-image: url("/assets/new-fighters/domi-draft/walk-4.png"); }
+}
+#game .coop-mode .coop-player.domi.walk:not(.airborne) .coop-player-art { animation: coop-walk-domi 560ms steps(1,end) infinite !important; }

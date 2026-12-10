@@ -4,7 +4,7 @@ import { getD1 } from "../../../db";
 export const dynamic = "force-dynamic";
 
 const MODES = ["fight", "orbs", "adventure", "coop", "tournament", "arcade", "slug"] as const;
-const FIGHTERS = new Set(["maletilla", "vanessa", "josevictor", "cristian", "cesaret", "borja", "bacora", "bonviure", "elchica", "ogalla", "xuso", "bomba", "rafeta", "tonimassama", "nova", "estefy"]);
+const FIGHTERS = new Set(["maletilla", "vanessa", "josevictor", "cristian", "cesaret", "borja", "bacora", "bonviure", "elchica", "ogalla", "xuso", "bomba", "rafeta", "tonimassama", "nova", "estefy", "papero", "aitana", "domi"]);
 type Mode = typeof MODES[number];
 
 const isMode = (value: unknown): value is Mode => typeof value === "string" && MODES.includes(value as Mode);

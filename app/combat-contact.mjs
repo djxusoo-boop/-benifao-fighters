@@ -16,6 +16,12 @@ export function attackFacesTarget(direction, attackerX, targetX) {
   return direction === "toward-right" ? targetX >= attackerX : targetX <= attackerX;
 }
 
+/** A grounded low strike passes beneath a defender who is in the air. */
+export function equipmentJumpedOver(move, attackerAirborne, targetAirborne) {
+  return targetAirborne && !attackerAirborne &&
+    ["ropeSweep", "scytheSweep", "bulldogCharge", "bulldogBite"].includes(move);
+}
+
 const closeRanges = { scepter: 28, hoe: 32, hoeSweep: 35 };
 
 /** Match projectile and extended-weapon contact distance to their on-screen travel. */
@@ -104,6 +110,9 @@ export function weaponEndpoint(move, origin, target, airborne) {
 }
 
 export const EQUIPMENT_STRIKES = {
+  sackStrike: { reach: 25, travel: false }, saltCloud: { reach: 38, travel: false },
+  ropeCrack: { reach: 35, travel: false }, ropeSweep: { reach: 40, travel: false },
+  katanaCut: { reach: 28, travel: false }, katanaSpin: { reach: 34, travel: false },
   scytheCut: { reach: 30, travel: false },
   scytheSweep: { reach: 38, travel: false },
   bulldogCharge: { reach: 45, travel: true },

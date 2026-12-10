@@ -8,9 +8,10 @@ import FighterWalkLayers from "./FighterWalkLayers";
 import { ADVENTURE_EQUIPMENT, adventureEquipment, type AdventureEquipment } from "./adventure-equipment";
 import TouchStick, { type StickIntent } from "./TouchStick";
 import { preloadCoopFrames } from "./coop-preload";
-import { RANGED_ATTACK_LABELS as ATTACK_LABELS } from "./fighter-profiles";
+import { RANGED_ATTACK_LABELS } from "./fighter-profiles";
 
-type FighterId = "maletilla" | "vanessa" | "josevictor" | "cristian" | "cesaret" | "borja" | "bacora" | "bonviure" | "elchica" | "ogalla" | "xuso" | "bomba" | "rafeta" | "tonimassama" | "nova" | "estefy" | "mad-dog" | "angerfist" | "dalmau";
+type FighterId = "maletilla" | "vanessa" | "josevictor" | "cristian" | "cesaret" | "borja" | "bacora" | "bonviure" | "elchica" | "ogalla" | "xuso" | "bomba" | "rafeta" | "tonimassama" | "nova" | "estefy" | "mad-dog" | "angerfist" | "dalmau" | "papero" | "aitana" | "domi";
+const ATTACK_LABELS: Record<FighterId, readonly [string, string]> = { ...RANGED_ATTACK_LABELS, papero: ["SACO", "SACO DE SAL"], aitana: ["GOLPE", "LÁTIGO AZUL"], domi: ["CORTE", "KATANA"] };
 type PlayerSlot = "p1" | "p2";
 type PlayerAction = "idle" | "walk" | "jump" | "fire" | "special" | "dodge" | "hit" | "down" | "revive";
 type CoopStatus = "intro" | "intermission" | "playing" | "won" | "lost";
@@ -73,7 +74,7 @@ type Props = {
   onComplete: (score?: number, completed?: boolean) => void;
 };
 
-const PLAYER_NAMES: Record<FighterId, string> = { "mad-dog": "MAD DOG", angerfist: "ANGERFIST", dalmau: "DALMAU", maletilla: "MALETILLA", vanessa: "VANESSA", josevictor: "JOSEVICTOR", cristian: "CRISTIAN", cesaret: "CESARET", borja: "BORJA", bacora: "BACORA", bonviure: "BONVIURE", elchica: "EL CHICA", ogalla: "OGALLA", xuso: "XUSO", bomba: "EL BOMBA", rafeta: "RAFETA", tonimassama: "TONI MASSAMA", nova: "YOYE", estefy: "ESTEFY" };
+const PLAYER_NAMES: Record<FighterId, string> = { papero: "PAPERO", aitana: "AITANA", domi: "DOMI", "mad-dog": "MAD DOG", angerfist: "ANGERFIST", dalmau: "DALMAU", maletilla: "MALETILLA", vanessa: "VANESSA", josevictor: "JOSEVICTOR", cristian: "CRISTIAN", cesaret: "CESARET", borja: "BORJA", bacora: "BACORA", bonviure: "BONVIURE", elchica: "EL CHICA", ogalla: "OGALLA", xuso: "XUSO", bomba: "EL BOMBA", rafeta: "RAFETA", tonimassama: "TONI MASSAMA", nova: "YOYE", estefy: "ESTEFY" };
 const MAX_COOP_WAVES = 7; // the scripted waves; after them the survival is endless
 const BEST_WAVE_KEY = "hardcore-coop-best-wave";
 type WaveConfig = { health: number; x: number; role?: Exclude<EnemyRole, "boss" | "walker"> | "walker"; boss?: boolean };
@@ -137,12 +138,12 @@ const PROJECTILE_ASSETS = {
 };
 
 // Each hero's ki colour (energy balls, trails and impacts).
-const KI_COLORS: Record<FighterId, string> = { "mad-dog": "#f0a24c", angerfist: "#f0a24c", dalmau: "#f0a24c",
+const KI_COLORS: Record<FighterId, string> = { papero: "#eee5cb", aitana: "#48cfff", domi: "#d7efff", "mad-dog": "#f0a24c", angerfist: "#f0a24c", dalmau: "#f0a24c",
   maletilla: "#ff8b2b", vanessa: "#ff4f9b", josevictor: "#f2c94c", cristian: "#40f0d0", cesaret: "#4fc9ff", borja: "#9be04a", bacora: "#ffd23a",
   bonviure: "#b6a5ff", elchica: "#ff9a2e", ogalla: "#d7ff5a", xuso: "#7dff38", bomba: "#ff6a2a", rafeta: "#ffd84d", tonimassama: "#ffcc33", nova: "#ff4be9", estefy: "#ffe14a",
 };
 
-const BASIC_SHOT: Record<FighterId, keyof typeof PROJECTILE_ASSETS> = { "mad-dog": "pistol", angerfist: "pistol", dalmau: "pistol",
+const BASIC_SHOT: Record<FighterId, keyof typeof PROJECTILE_ASSETS> = { papero: "pistol", aitana: "pistol", domi: "pistol", "mad-dog": "pistol", angerfist: "pistol", dalmau: "pistol",
   maletilla: "bottle", vanessa: "microphone", josevictor: "bag", cristian: "vinyl", cesaret: "fish", borja: "venom", bacora: "shield", bonviure: "anchor",
   elchica: "jager", ogalla: "scepter", xuso: "dog", bomba: "hoe", rafeta: "flag", tonimassama: "pistol", nova: "prism", estefy: "machete",
 };
@@ -261,6 +262,7 @@ export default function CoopMode({ playerOne, playerTwo, aiPlayerTwo = false, so
                 ? [{ health: 68, x: 48, role: "runner" as const }, { health: 96, x: 57, role: "tank" as const }, { health: 72, x: 66, role: "shooter" as const }, { health: 72, x: 75 }, { health: 78, x: 84, role: "runner" as const }, { health: 78, x: 92, role: "shooter" as const }, { health: 84, x: 97 }]
                 : [{ health: 2400, x: 82, boss: true }, { health: 76, x: 49, role: "runner" as const }, { health: 108, x: 59, role: "tank" as const }, { health: 82, x: 69, role: "shooter" as const }, { health: 82, x: 92, role: "runner" as const }, { health: 88, x: 97, role: "shooter" as const }];
     // Rivals are shadow clones of the fighters nobody picked; plain walkers stay as bottles.
+    // The planned draft art may not yet be installed; do not spawn invisible clones.
     const pool = ALL_FIGHTERS.filter((fighter) => fighter !== playerOne && fighter !== playerTwo);
     const shuffled = [...pool].sort((a, b) => ((a.charCodeAt(0) * 31 + number * 17) % 13) - ((b.charCodeAt(0) * 31 + number * 17) % 13));
     let cloneIndex = 0;
@@ -380,7 +382,8 @@ export default function CoopMode({ playerOne, playerTwo, aiPlayerTwo = false, so
       beep(58, .35, "sawtooth");
       later(() => {
         if (statusRef.current !== "playing") return;
-        const pool = ALL_FIGHTERS.filter((fighter) => fighter !== playersRef.current.p1.fighter && fighter !== playersRef.current.p2.fighter);
+        // The planned draft art may not yet be installed; do not spawn invisible clones.
+    const pool = ALL_FIGHTERS.filter((fighter) => fighter !== playersRef.current.p1.fighter && fighter !== playersRef.current.p2.fighter);
         const helpers: Enemy[] = [4, 96].map((x, index) => {
           const fighter = pool[(enemyIdRef.current + index * 3) % pool.length];
           return { id: ++enemyIdRef.current, x, health: 40, maxHealth: 40, speed: .36, damage: difficulty === "easy" ? 4 : 6, boss: false, role: "runner", nextHit: 0, nextShot: Date.now() + 2000, pose: "move", fighter, name: `REFUERZO · ${PLAYER_NAMES[fighter]}` };
@@ -432,21 +435,21 @@ export default function CoopMode({ playerOne, playerTwo, aiPlayerTwo = false, so
     if (!sorted.length) return;
     cooldownRef.current[slot] = now + (special ? 820 : 420);
     setAction(slot, special ? "special" : "fire", special ? 820 : 420, sorted[0].x < player.x ? "face-left" : "face-right");
-    const equipment = special ? adventureEquipment(fighter) : undefined;
+    const equipment = special || fighter === "papero" || fighter === "aitana" || fighter === "domi" ? adventureEquipment(fighter) : undefined;
     if (equipment) {
       const gear = ADVENTURE_EQUIPMENT[equipment];
       const target = sorted[0];
       const direction = target.x < player.x ? -1 : 1;
       const distance = Math.abs(target.x - player.x);
-      const to = clamp(player.x + direction * (equipment === "scythe" ? gear.reach : Math.min(gear.reach, distance)), 0, 100);
+      const to = clamp(player.x + direction * ((equipment === "scythe" || (special && (equipment === "whip" || equipment === "katana"))) ? gear.reach : Math.min(gear.reach, distance)), 0, 100);
       const travel = clamp(Math.abs(to - player.x) * 7, 155, 440);
       const delay = 180;
       addProjectile({ owner: slot, kind: equipment, from: player.x, to, delay, high: player.airborne, duration: travel, color: gear.color }, travel + 120);
-      if (equipment === "scythe") {
+      if (equipment === "scythe" || (special && (equipment === "whip" || equipment === "katana"))) {
         later(() => {
           for (const enemy of enemiesRef.current) {
             const offset = (enemy.x - player.x) * direction;
-            if (offset >= 0 && offset <= gear.reach) damageEnemy(enemy.id, 38, slot);
+            if (offset >= 0 && offset <= gear.reach) damageEnemy(enemy.id, equipment === "katana" ? 42 : 38, slot);
           }
         }, delay + travel * .72);
       } else if (distance <= gear.reach) later(() => {
@@ -901,7 +904,7 @@ export default function CoopMode({ playerOne, playerTwo, aiPlayerTwo = false, so
         const gait = player.action === "walk" ? (movingForward ? "walk-forward" : "walk-retreat") : "";
         return (
           <div className={`coop-player ${slot} ${fighter} ${player.action} ${gait} ${player.airborne ? "airborne" : ""} ${facing} ${player.health > 0 && player.invulnerable ? "invulnerable" : ""}`} key={slot} style={{ left: `${player.x}%` }}>
-            <span className="coop-player-art" role="img" aria-label={PLAYER_NAMES[fighter]}>{!( ["cesaret", "borja", "bacora", "bonviure", "elchica", "ogalla", "xuso", "bomba", "rafeta", "tonimassama"] as FighterId[]).includes(fighter) && <FighterWalkLayers />}</span>
+            <span className="coop-player-art" role="img" aria-label={PLAYER_NAMES[fighter]}>{!( ["cesaret", "borja", "bacora", "bonviure", "elchica", "ogalla", "xuso", "bomba", "rafeta", "tonimassama", "papero", "aitana", "domi"] as FighterId[]).includes(fighter) && <FighterWalkLayers />}</span>
             <span className="coop-player-shadow" />
             {player.health <= 0 && <div className="revive-meter"><small>ACÉRCATE PARA REANIMAR</small><div><span style={{ width: `${player.revive}%` }} /></div></div>}
             {player.action === "revive" && player.health > 0 && <b className="revive-word">¡TE CUBRO!</b>}
@@ -914,8 +917,8 @@ export default function CoopMode({ playerOne, playerTwo, aiPlayerTwo = false, so
         if (projectile.kind === "burst") return <span className={`coop-burst ${projectile.high ? "boss" : ""}`} key={projectile.id} style={{ left: `${projectile.from}%` }}>BOOM!</span>;
         if (projectile.kind === "impact") return <span className={`coop-ki-impact ${projectile.high ? "boss" : ""}`} key={projectile.id} style={{ left: `${projectile.from}%`, "--ki": projectile.color ?? "#ffd84d" } as CSSProperties}><i /><i /><i /></span>;
         if (projectile.kind === "combo") return <span className={`coop-combo-wave ${projectile.high ? "high" : ""}`} key={projectile.id} style={style}>♫★</span>;
-        if (projectile.kind === "scythe" || projectile.kind === "bulldog" || projectile.kind === "whiskey") {
-          const gear = ADVENTURE_EQUIPMENT[projectile.kind];
+        if (projectile.kind in ADVENTURE_EQUIPMENT) {
+          const gear = ADVENTURE_EQUIPMENT[projectile.kind as AdventureEquipment];
           return <span key={projectile.id} className={`coop-equipment-shot ${projectile.kind} ${projectile.to < projectile.from ? "toward-left" : "toward-right"} ${projectile.high ? "high" : ""}`} style={{ ...style, "--ki": gear.color } as CSSProperties} aria-hidden="true">
             <Image src={gear.asset} width={gear.width} height={gear.height} unoptimized alt="" />
           </span>;

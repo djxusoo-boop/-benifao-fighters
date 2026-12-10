@@ -323,3 +323,122 @@
   from { opacity: .95; }
   to { opacity: 0; transform: translateY(25%); }
 }
+
+/* Sprites completos orientados inicialmente a la derecha. */
+
+.portrait.papero { background: url("/assets/new-fighters/papero-draft/idle.png") center bottom / contain no-repeat !important; }
+#game.arena .fighter.motion-rig.papero .fighter-pose .fighter-art.papero { background: url("/assets/new-fighters/papero-draft/idle.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game.arena .fighter.motion-rig.papero.face-left .fighter-pose .fighter-art.papero { transform: scale(-1.45, 1.45) !important; transform-origin: center bottom; }
+#game.arena .fighter.motion-rig.papero.face-right .fighter-pose .fighter-art.papero { transform: scale(1.45) !important; transform-origin: center bottom; }
+#game.arena .fighter.motion-rig.papero .fighter-pose .fighter-art.papero::before, #game.arena .fighter.motion-rig.papero .fighter-pose .fighter-art.papero::after { content: none !important; }
+#game.arena .fighter.motion-rig.papero:is(.walk,.dash) .fighter-pose .fighter-art.papero { animation: papero-planned-walk 620ms steps(1,end) infinite !important; }
+@keyframes papero-planned-walk {
+  0%,24.9% { background-image:url("/assets/new-fighters/papero-draft/walk-1.png"); }
+  25%,49.9% { background-image:url("/assets/new-fighters/papero-draft/walk-2.png"); }
+  50%,74.9% { background-image:url("/assets/new-fighters/papero-draft/walk-3.png"); }
+  75%,100% { background-image:url("/assets/new-fighters/papero-draft/walk-4.png"); }
+}
+#game.arena .fighter.motion-rig.papero.crouch .fighter-pose .fighter-art.papero { background-image:url("/assets/new-fighters/papero-draft/crouch.png") !important; }
+#game.arena .fighter.motion-rig.papero.jump .fighter-pose .fighter-art.papero { background-image:url("/assets/new-fighters/papero-draft/jump.png") !important; }
+#game.arena .fighter.motion-rig.papero.block .fighter-pose .fighter-art.papero { background-image:url("/assets/new-fighters/papero-draft/block.png") !important; }
+#game.arena .fighter.motion-rig.papero.hit .fighter-pose .fighter-art.papero { background-image:url("/assets/new-fighters/papero-draft/hit.png") !important; }
+#game.arena .fighter.motion-rig.papero.launched .fighter-pose .fighter-art.papero { background-image:url("/assets/new-fighters/papero-draft/down.png") !important; }
+#game.arena .fighter.motion-rig.papero.knockdown .fighter-pose .fighter-art.papero { background-image:url("/assets/new-fighters/papero-draft/down.png") !important; }
+#game.arena .fighter.motion-rig.papero.defeated .fighter-pose .fighter-art.papero { background-image:url("/assets/new-fighters/papero-draft/down.png") !important; }
+#game.arena .fighter.motion-rig.papero.getup .fighter-pose .fighter-art.papero { background-image:url("/assets/new-fighters/papero-draft/getup.png") !important; }
+#game.arena .fighter.motion-rig.papero.punch:is(.pose-phase-2,.pose-phase-3) .fighter-pose .fighter-art.papero { background-image:url("/assets/new-fighters/papero-draft/punch.png") !important; }
+#game.arena .fighter.motion-rig.papero.kick:is(.pose-phase-2,.pose-phase-3) .fighter-pose .fighter-art.papero { background-image:url("/assets/new-fighters/papero-draft/kick.png") !important; }
+#game.arena .fighter.motion-rig.papero.special.sackStrike:is(.pose-phase-2,.pose-phase-3) .fighter-pose .fighter-art.papero { background-image:url("/assets/new-fighters/papero-draft/special-1.png") !important; }
+#game.arena .fighter.motion-rig.papero.special.saltCloud:is(.pose-phase-2,.pose-phase-3) .fighter-pose .fighter-art.papero { background-image:url("/assets/new-fighters/papero-draft/special-2.png") !important; }
+
+.portrait.aitana { background: url("/assets/new-fighters/aitana-draft/idle.png") center bottom / contain no-repeat !important; }
+#game.arena .fighter.motion-rig.aitana .fighter-pose .fighter-art.aitana { background: url("/assets/new-fighters/aitana-draft/idle.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game.arena .fighter.motion-rig.aitana.face-left .fighter-pose .fighter-art.aitana { transform: scale(-1.45, 1.45) !important; transform-origin: center bottom; }
+#game.arena .fighter.motion-rig.aitana.face-right .fighter-pose .fighter-art.aitana { transform: scale(1.45) !important; transform-origin: center bottom; }
+#game.arena .fighter.motion-rig.aitana .fighter-pose .fighter-art.aitana::before, #game.arena .fighter.motion-rig.aitana .fighter-pose .fighter-art.aitana::after { content: none !important; }
+#game.arena .fighter.motion-rig.aitana:is(.walk,.dash) .fighter-pose .fighter-art.aitana { animation: aitana-planned-walk 620ms steps(1,end) infinite !important; }
+@keyframes aitana-planned-walk {
+  0%,24.9% { background-image:url("/assets/new-fighters/aitana-draft/walk-1.png"); }
+  25%,49.9% { background-image:url("/assets/new-fighters/aitana-draft/walk-2.png"); }
+  50%,74.9% { background-image:url("/assets/new-fighters/aitana-draft/walk-3.png"); }
+  75%,100% { background-image:url("/assets/new-fighters/aitana-draft/walk-4.png"); }
+}
+#game.arena .fighter.motion-rig.aitana.crouch .fighter-pose .fighter-art.aitana { background-image:url("/assets/new-fighters/aitana-draft/crouch.png") !important; }
+#game.arena .fighter.motion-rig.aitana.jump .fighter-pose .fighter-art.aitana { background-image:url("/assets/new-fighters/aitana-draft/jump.png") !important; }
+#game.arena .fighter.motion-rig.aitana.block .fighter-pose .fighter-art.aitana { background-image:url("/assets/new-fighters/aitana-draft/block.png") !important; }
+#game.arena .fighter.motion-rig.aitana.hit .fighter-pose .fighter-art.aitana { background-image:url("/assets/new-fighters/aitana-draft/hit.png") !important; }
+#game.arena .fighter.motion-rig.aitana.launched .fighter-pose .fighter-art.aitana { background-image:url("/assets/new-fighters/aitana-draft/down.png") !important; }
+#game.arena .fighter.motion-rig.aitana.knockdown .fighter-pose .fighter-art.aitana { background-image:url("/assets/new-fighters/aitana-draft/down.png") !important; }
+#game.arena .fighter.motion-rig.aitana.defeated .fighter-pose .fighter-art.aitana { background-image:url("/assets/new-fighters/aitana-draft/down.png") !important; }
+#game.arena .fighter.motion-rig.aitana.getup .fighter-pose .fighter-art.aitana { background-image:url("/assets/new-fighters/aitana-draft/getup.png") !important; }
+#game.arena .fighter.motion-rig.aitana.punch:is(.pose-phase-2,.pose-phase-3) .fighter-pose .fighter-art.aitana { background-image:url("/assets/new-fighters/aitana-draft/punch.png") !important; }
+#game.arena .fighter.motion-rig.aitana.kick:is(.pose-phase-2,.pose-phase-3) .fighter-pose .fighter-art.aitana { background-image:url("/assets/new-fighters/aitana-draft/kick.png") !important; }
+#game.arena .fighter.motion-rig.aitana.special.ropeCrack:is(.pose-phase-2,.pose-phase-3) .fighter-pose .fighter-art.aitana { background-image:url("/assets/new-fighters/aitana-draft/special-1.png") !important; }
+#game.arena .fighter.motion-rig.aitana.special.ropeSweep:is(.pose-phase-2,.pose-phase-3) .fighter-pose .fighter-art.aitana { background-image:url("/assets/new-fighters/aitana-draft/special-2.png") !important; }
+
+.portrait.domi { background: url("/assets/new-fighters/domi-draft/idle.png") center bottom / contain no-repeat !important; }
+#game.arena .fighter.motion-rig.domi .fighter-pose .fighter-art.domi { background: url("/assets/new-fighters/domi-draft/idle.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game.arena .fighter.motion-rig.domi.face-left .fighter-pose .fighter-art.domi { transform: scale(-1.45, 1.45) !important; transform-origin: center bottom; }
+#game.arena .fighter.motion-rig.domi.face-right .fighter-pose .fighter-art.domi { transform: scale(1.45) !important; transform-origin: center bottom; }
+#game.arena .fighter.motion-rig.domi .fighter-pose .fighter-art.domi::before, #game.arena .fighter.motion-rig.domi .fighter-pose .fighter-art.domi::after { content: none !important; }
+#game.arena .fighter.motion-rig.domi:is(.walk,.dash) .fighter-pose .fighter-art.domi { animation: domi-planned-walk 620ms steps(1,end) infinite !important; }
+@keyframes domi-planned-walk {
+  0%,24.9% { background-image:url("/assets/new-fighters/domi-draft/walk-1.png"); }
+  25%,49.9% { background-image:url("/assets/new-fighters/domi-draft/walk-2.png"); }
+  50%,74.9% { background-image:url("/assets/new-fighters/domi-draft/walk-3.png"); }
+  75%,100% { background-image:url("/assets/new-fighters/domi-draft/walk-4.png"); }
+}
+#game.arena .fighter.motion-rig.domi.crouch .fighter-pose .fighter-art.domi { background-image:url("/assets/new-fighters/domi-draft/crouch.png") !important; }
+#game.arena .fighter.motion-rig.domi.jump .fighter-pose .fighter-art.domi { background-image:url("/assets/new-fighters/domi-draft/jump.png") !important; }
+#game.arena .fighter.motion-rig.domi.block .fighter-pose .fighter-art.domi { background-image:url("/assets/new-fighters/domi-draft/block.png") !important; }
+#game.arena .fighter.motion-rig.domi.hit .fighter-pose .fighter-art.domi { background-image:url("/assets/new-fighters/domi-draft/hit.png") !important; }
+#game.arena .fighter.motion-rig.domi.launched .fighter-pose .fighter-art.domi { background-image:url("/assets/new-fighters/domi-draft/down.png") !important; }
+#game.arena .fighter.motion-rig.domi.knockdown .fighter-pose .fighter-art.domi { background-image:url("/assets/new-fighters/domi-draft/down.png") !important; }
+#game.arena .fighter.motion-rig.domi.defeated .fighter-pose .fighter-art.domi { background-image:url("/assets/new-fighters/domi-draft/down.png") !important; }
+#game.arena .fighter.motion-rig.domi.getup .fighter-pose .fighter-art.domi { background-image:url("/assets/new-fighters/domi-draft/getup.png") !important; }
+#game.arena .fighter.motion-rig.domi.punch:is(.pose-phase-2,.pose-phase-3) .fighter-pose .fighter-art.domi { background-image:url("/assets/new-fighters/domi-draft/punch.png") !important; }
+#game.arena .fighter.motion-rig.domi.kick:is(.pose-phase-2,.pose-phase-3) .fighter-pose .fighter-art.domi { background-image:url("/assets/new-fighters/domi-draft/kick.png") !important; }
+#game.arena .fighter.motion-rig.domi.special.katanaCut:is(.pose-phase-2,.pose-phase-3) .fighter-pose .fighter-art.domi { background-image:url("/assets/new-fighters/domi-draft/special-1.png") !important; }
+#game.arena .fighter.motion-rig.domi.special.katanaSpin:is(.pose-phase-2,.pose-phase-3) .fighter-pose .fighter-art.domi { background-image:url("/assets/new-fighters/domi-draft/special-2.png") !important; }
+
+/* Preparation and recovery poses keep each strike readable. */
+#game.arena .fighter.motion-rig.papero {
+  --punch-ready: url("/assets/new-fighters/papero-draft/punch-ready.png");
+  --punch-recover: url("/assets/new-fighters/papero-draft/punch-recover.png");
+  --kick-ready: url("/assets/new-fighters/papero-draft/kick-ready.png");
+  --kick-recover: url("/assets/new-fighters/papero-draft/kick-recover.png");
+  --special-ready: url("/assets/new-fighters/papero-draft/special-ready.png");
+  --special-recover: url("/assets/new-fighters/papero-draft/special-recover.png");
+  --victory: url("/assets/new-fighters/papero-draft/victory.png");
+}
+#game.arena .fighter.motion-rig.aitana {
+  --punch-ready: url("/assets/new-fighters/aitana-draft/punch-ready.png");
+  --punch-recover: url("/assets/new-fighters/aitana-draft/punch-recover.png");
+  --kick-ready: url("/assets/new-fighters/aitana-draft/kick-ready.png");
+  --kick-recover: url("/assets/new-fighters/aitana-draft/kick-recover.png");
+  --special-ready: url("/assets/new-fighters/aitana-draft/special-ready.png");
+  --special-recover: url("/assets/new-fighters/aitana-draft/special-recover.png");
+  --victory: url("/assets/new-fighters/aitana-draft/victory.png");
+}
+#game.arena .fighter.motion-rig.domi {
+  --punch-ready: url("/assets/new-fighters/domi-draft/punch-ready.png");
+  --punch-recover: url("/assets/new-fighters/domi-draft/punch-recover.png");
+  --kick-ready: url("/assets/new-fighters/domi-draft/kick-ready.png");
+  --kick-recover: url("/assets/new-fighters/domi-draft/kick-recover.png");
+  --special-ready: url("/assets/new-fighters/domi-draft/special-ready.png");
+  --special-recover: url("/assets/new-fighters/domi-draft/special-recover.png");
+  --victory: url("/assets/new-fighters/domi-draft/victory.png");
+}
+#game.arena .fighter.motion-rig:is(.papero,.aitana,.domi).punch:is(.pose-phase-0,.pose-phase-1) .fighter-pose .fighter-art { background-image: var(--punch-ready) !important; }
+#game.arena .fighter.motion-rig:is(.papero,.aitana,.domi).punch.pose-phase-4 .fighter-pose .fighter-art { background-image: var(--punch-recover) !important; }
+#game.arena .fighter.motion-rig:is(.papero,.aitana,.domi).kick:is(.pose-phase-0,.pose-phase-1) .fighter-pose .fighter-art { background-image: var(--kick-ready) !important; }
+#game.arena .fighter.motion-rig:is(.papero,.aitana,.domi).kick.pose-phase-4 .fighter-pose .fighter-art { background-image: var(--kick-recover) !important; }
+#game.arena .fighter.motion-rig:is(.papero,.aitana,.domi).special:is(.pose-phase-0,.pose-phase-1) .fighter-pose .fighter-art { background-image: var(--special-ready) !important; }
+#game.arena .fighter.motion-rig:is(.papero,.aitana,.domi).special.pose-phase-4 .fighter-pose .fighter-art { background-image: var(--special-recover) !important; }
+#game.arena .fighter.motion-rig:is(.papero,.aitana,.domi).winner-dance .fighter-pose .fighter-art { background-image: var(--victory) !important; }
+
+/* El arco aparece en el momento del contacto y usa el alcance del ataque. */
+.equipment-ropeCrack .equipment-sweep, .equipment-ropeSweep .equipment-sweep { border-bottom: 5px solid #55c8ff; filter: drop-shadow(0 0 7px #38bfff); }
+.equipment-saltCloud .equipment-sweep { height: clamp(24px, 8%, 70px); background: radial-gradient(ellipse, #fffdfacc 0%, #fff8 25%, transparent 70%); border-color: #fff; }
+.equipment-sackStrike .equipment-sweep { border-color: #fff3da; }
+.equipment-katanaCut .equipment-sweep, .equipment-katanaSpin .equipment-sweep { border-bottom: 4px solid #effaff; filter: drop-shadow(0 0 7px #ff727a); }
