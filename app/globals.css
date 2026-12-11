@@ -1962,6 +1962,9 @@ html.arcade-projector body { width:100%;height:100%;overflow:hidden;background:#
 .fx-unit {
   position: absolute;
   display: block;
+  /* Use a bounded box for tall assets such as bottles. Their images use
+     object-fit: contain, so the projectile keeps its natural proportions. */
+  aspect-ratio: 1 / 1;
   opacity: 0;
   animation-duration: 880ms;
   animation-fill-mode: both;
@@ -5142,71 +5145,73 @@ footer p { margin: 0; }
 @keyframes bottle-fly-right {
   0% { opacity: 0; transform: translateX(0) scale(0.48) rotate(-45deg); }
   14% { opacity: 1; }
-  55% { opacity: 1; transform: translateX(27vw) translateY(-12px) scale(1.08) rotate(330deg); }
-  100% { opacity: 0; transform: translateX(52vw) translateY(20px) scale(1.15) rotate(640deg); }
+  55% { opacity: 1; transform: translateX(var(--fx-travel)) translateY(-12px) scale(1.08) rotate(330deg); }
+  100% { opacity: 0; transform: translateX(var(--fx-travel)) translateY(0) scale(1.15) rotate(640deg); }
 }
 
 @keyframes bottle-fly-left {
   0% { opacity: 0; transform: translateX(0) scale(0.48) rotate(45deg); }
   14% { opacity: 1; }
-  55% { opacity: 1; transform: translateX(-27vw) translateY(-12px) scale(1.08) rotate(-330deg); }
-  100% { opacity: 0; transform: translateX(-52vw) translateY(20px) scale(1.15) rotate(-640deg); }
+  55% { opacity: 1; transform: translateX(var(--fx-travel)) translateY(-12px) scale(1.08) rotate(-330deg); }
+  100% { opacity: 0; transform: translateX(var(--fx-travel)) translateY(0) scale(1.15) rotate(-640deg); }
 }
 
 @keyframes mushroom-arc-right {
   0% { opacity: 0; transform: translate(0, 70px) scale(0.25) rotate(-20deg); }
   15% { opacity: 1; }
-  52% { opacity: 1; transform: translate(25vw, -155px) scale(0.92) rotate(260deg); }
-  100% { opacity: 0; transform: translate(53vw, 75px) scale(1.08) rotate(600deg); }
+  30% { opacity: 1; transform: translate(calc(var(--fx-travel) * .55), -45px) scale(0.75) rotate(130deg); }
+  55% { opacity: 1; transform: translate(var(--fx-travel), 0) scale(0.92) rotate(260deg); }
+  100% { opacity: 0; transform: translate(var(--fx-travel), 20px) scale(1.08) rotate(600deg); }
 }
 
 @keyframes mushroom-arc-left {
   0% { opacity: 0; transform: translate(0, 70px) scale(0.25) rotate(20deg); }
   15% { opacity: 1; }
-  52% { opacity: 1; transform: translate(-25vw, -155px) scale(0.92) rotate(-260deg); }
-  100% { opacity: 0; transform: translate(-53vw, 75px) scale(1.08) rotate(-600deg); }
+  30% { opacity: 1; transform: translate(calc(var(--fx-travel) * .55), -45px) scale(0.75) rotate(-130deg); }
+  55% { opacity: 1; transform: translate(var(--fx-travel), 0) scale(0.92) rotate(-260deg); }
+  100% { opacity: 0; transform: translate(var(--fx-travel), 20px) scale(1.08) rotate(-600deg); }
 }
 
 @keyframes microphone-fly-right {
   0% { opacity: 0; transform: translateX(0) scale(0.48) rotate(-35deg); }
   14% { opacity: 1; }
-  55% { opacity: 1; transform: translateX(27vw) translateY(-12px) scale(1.08) rotate(285deg); }
-  100% { opacity: 0; transform: translateX(52vw) translateY(20px) scale(1.15) rotate(560deg); }
+  55% { opacity: 1; transform: translateX(var(--fx-travel)) translateY(-12px) scale(1.08) rotate(285deg); }
+  100% { opacity: 0; transform: translateX(var(--fx-travel)) translateY(0) scale(1.15) rotate(560deg); }
 }
 
 @keyframes microphone-fly-left {
   0% { opacity: 0; transform: translateX(0) scale(0.48) rotate(35deg) scaleX(-1); }
   14% { opacity: 1; }
-  55% { opacity: 1; transform: translateX(-27vw) translateY(-12px) scale(1.08) rotate(-285deg) scaleX(-1); }
-  100% { opacity: 0; transform: translateX(-52vw) translateY(20px) scale(1.15) rotate(-560deg) scaleX(-1); }
+  55% { opacity: 1; transform: translateX(var(--fx-travel)) translateY(-12px) scale(1.08) rotate(-285deg) scaleX(-1); }
+  100% { opacity: 0; transform: translateX(var(--fx-travel)) translateY(0) scale(1.15) rotate(-560deg) scaleX(-1); }
 }
 
 @keyframes vinyl-fly-right {
   0% { opacity: 0; transform: translateX(0) translateY(28px) scale(0.24) rotate(-90deg); }
   12% { opacity: 1; }
-  45% { opacity: 1; transform: translateX(24vw) translateY(-18px) scale(1.02) rotate(420deg); }
-  100% { opacity: 0; transform: translateX(55vw) translateY(18px) scale(1.18) rotate(1020deg); }
+  55% { opacity: 1; transform: translateX(var(--fx-travel)) translateY(-18px) scale(1.02) rotate(420deg); }
+  100% { opacity: 0; transform: translateX(var(--fx-travel)) translateY(0) scale(1.18) rotate(1020deg); }
 }
 
 @keyframes vinyl-fly-left {
   0% { opacity: 0; transform: translateX(0) translateY(28px) scale(0.24) rotate(90deg); }
   12% { opacity: 1; }
-  45% { opacity: 1; transform: translateX(-24vw) translateY(-18px) scale(1.02) rotate(-420deg); }
-  100% { opacity: 0; transform: translateX(-55vw) translateY(18px) scale(1.18) rotate(-1020deg); }
+  55% { opacity: 1; transform: translateX(var(--fx-travel)) translateY(-18px) scale(1.02) rotate(-420deg); }
+  100% { opacity: 0; transform: translateX(var(--fx-travel)) translateY(0) scale(1.18) rotate(-1020deg); }
 }
 
 @keyframes speaker-crash-right {
   0% { opacity: 0; transform: translateX(0) translateY(58px) scale(0.22) rotate(-10deg); }
-  16% { opacity: 1; transform: translateX(6vw) translateY(8px) scale(0.78) rotate(4deg); }
-  56% { opacity: 1; transform: translateX(26vw) translateY(-38px) scale(1.08) rotate(-7deg); }
-  100% { opacity: 0; transform: translateX(51vw) translateY(22px) scale(1.24) rotate(10deg); }
+  16% { opacity: 1; transform: translateX(calc(var(--fx-travel) * .2)) translateY(8px) scale(0.78) rotate(4deg); }
+  55% { opacity: 1; transform: translateX(var(--fx-travel)) translateY(-12px) scale(1.08) rotate(-7deg); }
+  100% { opacity: 0; transform: translateX(var(--fx-travel)) translateY(0) scale(1.24) rotate(10deg); }
 }
 
 @keyframes speaker-crash-left {
   0% { opacity: 0; transform: translateX(0) translateY(58px) scale(0.22) rotate(10deg) scaleX(-1); }
-  16% { opacity: 1; transform: translateX(-6vw) translateY(8px) scale(0.78) rotate(-4deg) scaleX(-1); }
-  56% { opacity: 1; transform: translateX(-26vw) translateY(-38px) scale(1.08) rotate(7deg) scaleX(-1); }
-  100% { opacity: 0; transform: translateX(-51vw) translateY(22px) scale(1.24) rotate(-10deg) scaleX(-1); }
+  16% { opacity: 1; transform: translateX(calc(var(--fx-travel) * .2)) translateY(8px) scale(0.78) rotate(-4deg) scaleX(-1); }
+  55% { opacity: 1; transform: translateX(var(--fx-travel)) translateY(-12px) scale(1.08) rotate(7deg) scaleX(-1); }
+  100% { opacity: 0; transform: translateX(var(--fx-travel)) translateY(0) scale(1.24) rotate(-10deg) scaleX(-1); }
 }
 
 @keyframes vinyl-spin {
@@ -5216,15 +5221,15 @@ footer p { margin: 0; }
 @keyframes ear-wave-right {
   0% { opacity: 0; transform: translateX(0) scale(0.18) rotate(-18deg); }
   14% { opacity: 1; }
-  55% { opacity: 1; transform: translateX(27vw) scale(0.95) rotate(12deg); }
-  100% { opacity: 0; transform: translateX(55vw) scale(1.25) rotate(38deg); }
+  55% { opacity: 1; transform: translateX(var(--fx-travel)) scale(0.95) rotate(12deg); }
+  100% { opacity: 0; transform: translateX(var(--fx-travel)) scale(1.25) rotate(38deg); }
 }
 
 @keyframes ear-wave-left {
   0% { opacity: 0; transform: translateX(0) scale(0.18) rotate(18deg) scaleX(-1); }
   14% { opacity: 1; }
-  55% { opacity: 1; transform: translateX(-27vw) scale(0.95) rotate(-12deg) scaleX(-1); }
-  100% { opacity: 0; transform: translateX(-55vw) scale(1.25) rotate(-38deg) scaleX(-1); }
+  55% { opacity: 1; transform: translateX(var(--fx-travel)) scale(0.95) rotate(-12deg) scaleX(-1); }
+  100% { opacity: 0; transform: translateX(var(--fx-travel)) scale(1.25) rotate(-38deg) scaleX(-1); }
 }
 
 @keyframes sound-ring {
@@ -6416,8 +6421,7 @@ html.arcade-zoomed :is(.modal-layer, .topbar, .select-screen) {
 
 /* V2.11 · combat polish, training and cabinet profile tools. */
 .arcade-hit-stop .fighter,
-.arcade-hit-stop .fighter-art,
-.arcade-hit-stop .impact-burst { animation-play-state:paused !important; }
+.arcade-hit-stop .fighter-art { animation-play-state:paused !important; }
 
 .arena.impact-level-2:is(.impact-a, .impact-b) > .ground-mark { animation-duration:210ms; }
 .arena.impact-level-3:is(.impact-a, .impact-b) > .ground-mark { animation-duration:270ms; }
@@ -7909,6 +7913,25 @@ html[data-display-mode=mobile] .select-screen.lobby-v2168 .character-card small 
 .arena .fighter.motion-rig:not(.walk) .fighter-walk-layers { visibility:hidden!important; opacity:0!important; }
 /* All projectile trails finish before the fighter returns to neutral. */
 .arena .special-fx .fx-unit { animation-duration:520ms!important; }
+/* Aimed projectiles use the attack's impact time and a capped endpoint. */
+.arena .special-fx.aimed-projectile .fx-unit { animation-duration:var(--aim-duration)!important; translate:-50% -50%; scale:1; }
+/* Yoye and Estefy had artwork but no animation-name, leaving opacity at zero. */
+.arena .special-fx:is(.fx-prism,.fx-prismBurst) .fx-unit { width:clamp(54px,8vw,100px); height:clamp(54px,8vw,100px); }
+.arena .special-fx:is(.fx-prism,.fx-prismBurst,.fx-machete,.fx-leafStorm) .fx-unit { animation-name:hf-aimed-special; }
+@keyframes hf-aimed-special {
+  0% { opacity:0; transform:translateX(0) scale(.5); }
+  14% { opacity:1; }
+  55% { opacity:1; transform:translateX(var(--fx-travel)) scale(1); }
+  100% { opacity:0; transform:translateX(var(--fx-travel)) scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Keep gameplay information readable without making the text fly around. */
+  .arena :is(.special-fx,.dog-special) .move-callout,
+  .arena .damage-pop,
+  .arena .hit-word { animation:none!important; opacity:1!important; }
+  /* The burst is not unmounted immediately, so it still needs to fade out. */
+  .arena .impact-burst { animation-duration:280ms!important; }
+}
 
 /* V2.17.2: original whole-body poses and matching action timings. */
 .coop-player:is(.walk-forward,.walk-retreat) .fighter-walk-layers,

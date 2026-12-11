@@ -22,7 +22,7 @@ import { markFrameLoaded } from "./frame-registry";
 import { isAppleMobile, retainPreloadImage } from "./mobile-resources.mjs";
 import { spookyContact, spookyPath } from "./spooky-path.mjs";
 import { FIGHTER_FRAMES } from "./fighter-frames";
-import { advanceCombatStride, advanceWalkPhase, attackFacesTarget, clampFighterStep, combatApproachGap, combatContact, directionToOpponent, EQUIPMENT_STRIKES, equipmentJumpedOver, equipmentStrike, equipmentStrikePath, fighterAttackRange, shieldCrossedTarget, shieldThrowPath, weaponEndpoint, visibleFighterBounds } from "./combat-contact.mjs";
+import { advanceCombatStride, advanceWalkPhase, attackFacesTarget, clampFighterStep, combatApproachGap, combatContact, directionToOpponent, EQUIPMENT_STRIKES, equipmentJumpedOver, equipmentStrike, equipmentStrikePath, fighterAttackRange, projectileTravelPx, shieldCrossedTarget, shieldThrowPath, weaponEndpoint, visibleFighterBounds } from "./combat-contact.mjs";
 import { joystickIntent, trackHeldPointer } from "./touch-joystick.mjs";
 import GameErrorBoundary from "./GameErrorBoundary";
 import LobbyJump from "./LobbyJump";
@@ -498,10 +498,19 @@ function SpecialEffect({ move, side, origin, target, arenaWidth, direction, airb
   const launchPoint = shieldPath?.hand ?? Math.max(8, Math.min(92, origin + (direction === "toward-right" ? 2 : -2)));
   const distancePercent = Math.max(8, Math.abs(target - origin));
   const distancePx = Math.max(32, arenaWidth * distancePercent / 100);
-  const travel = `${direction === "toward-right" ? "" : "-"}${distancePx}px`;
+  // These projectiles used to travel a fixed fraction of the viewport, even
+  // when the opponent was close or outside the attack's actual range.
+  const aimedProjectile = ["bottles", "mushrooms", "microphone", "ears", "bags", "money", "vinyl", "speakers", "fish", "fishstorm", "toad", "venom", "jager", "amber", "artichokes", "prism", "prismBurst", "machete", "leafStorm"].includes(move);
+  const sign = direction === "toward-right" ? 1 : -1;
+  const aimedDistance = projectileTravelPx(origin, launchPoint, target, direction, fighterAttackRange(move, "punch", airborne) + (superAttack ? 18 : 0), arenaWidth);
+  const travel = `${aimedProjectile ? aimedDistance : sign * distancePx}px`;
+  const impactFraction = superAttack ? .62 : .38;
+  const actionDuration = superAttack ? 1400 : heavy ? 980 : LIGHT_SPECIAL_DURATION_MS;
+  // The keyframes reach the opponent at 55% of their animation.
+  const aimedDuration = Math.round(actionDuration * impactFraction / .55);
   const effectLeft = move === "staff" && direction === "toward-left" ? Math.max(2, launchPoint - distancePercent) : launchPoint;
   return (
-    <div className={`special-fx fx-${move} ${side} ${direction} ${airborne ? "airborne" : ""} ${heavy ? "special-heavy" : "special-light"}`} style={{ "--fx-color": color, ...(shieldPath ? {
+    <div className={`special-fx fx-${move} ${side} ${direction} ${airborne ? "airborne" : ""} ${heavy ? "special-heavy" : "special-light"} ${aimedProjectile ? "aimed-projectile" : ""}`} style={{ "--fx-color": color, "--aim-duration": `${aimedDuration}ms`, ...(shieldPath ? {
       "--shield-hand": `${launchPoint}%`, "--shield-target": `${shieldPath.end}%`, "--shield-duration": `${LIGHT_SPECIAL_DURATION_MS}ms`,
     } : {}) } as CSSProperties} aria-hidden="true">
       <span className="special-cast-ring" style={{ left: `${launchPoint}%`, top: airborne ? "30%" : "44%" }} />
@@ -699,7 +708,7 @@ function FightScene({ view, playerFighterRef, cpuFighterRef }: { view: FightView
           </div>
         )}
         {fightCall && <div key={`call-${fightCall.id}`} className={`fight-technique-call technique-${fightCall.side}`} aria-live="polite">{fightCall.text}</div>}
-        {game.phase === "fight" && game.lastContact && (
+        {(game.phase === "fight" || game.phase === "ko") && game.lastContact && (
           <div
             key={game.impact}
             className={`impact-burst target-${game.lastContact.target} ${game.lastContact.guarded ? "guard-burst" : "hit-burst"}`}
@@ -1087,13 +1096,14 @@ function Home() {
   useEffect(() => {
     if (!newFighterMatch) {
       fighterBoundsRef.current = { min: 7, max: 93 };
-      return;
     }
     const arena = arenaRef.current;
     if (!arena) return;
     const measure = () => {
       const arenaWidth = arena.clientWidth;
       setArenaWidth((current) => current === arenaWidth ? current : arenaWidth);
+      // Classic fighters still need the arena width to aim their effects.
+      if (!newFighterMatch) return;
       const probe = document.createElement("div");
       probe.className = `fighter motion-rig fighter-size-probe ${selected}`;
       Object.assign(probe.style, { position: "absolute", left: "-2000px", visibility: "hidden", pointerEvents: "none" });

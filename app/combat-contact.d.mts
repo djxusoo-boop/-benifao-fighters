@@ -30,5 +30,6 @@ export type EquipmentStrikeName = "sackStrike" | "saltCloud" | "ropeCrack" | "ro
 export const EQUIPMENT_STRIKES: Record<EquipmentStrikeName, { reach: number; travel: boolean }>;
 export function equipmentStrike(move: string | null): { reach: number; travel: boolean } | null;
 export function equipmentStrikePath(origin: number, target: number, direction: "toward-right" | "toward-left", reach: number): number;
+export function projectileTravelPx(origin: number, hand: number, target: number, direction: "toward-right" | "toward-left", reach: number, arenaWidth: number): number;
 export function shieldThrowPath(origin: number, target: number, airborne?: boolean): { hand: number; end: number };
 export function shieldCrossedTarget(previousGap: number, gap: number): boolean;

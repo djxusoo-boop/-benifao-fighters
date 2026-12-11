@@ -134,6 +134,13 @@ export function equipmentStrikePath(origin, target, direction, reach) {
   return origin + sign * Math.min(gap, reach);
 }
 
+/** Travel in pixels from the hand to the aimed point, capped to attack reach. */
+export function projectileTravelPx(origin, hand, target, direction, reach, arenaWidth) {
+  const sign = direction === "toward-right" ? 1 : -1;
+  const endpoint = equipmentStrikePath(origin, target, direction, reach);
+  return sign * Math.max(0, (endpoint - hand) * sign) * Math.max(0, arenaWidth) / 100;
+}
+
 // Percentages use the arena's coordinate system, independent of screen size.
 export function shieldThrowPath(origin, target, airborne = false) {
   const direction = directionToOpponent(origin, target);

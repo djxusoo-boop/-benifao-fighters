@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { advanceCombatStride, advanceWalkPhase, attackFacesTarget, clampFighterStep, combatApproachGap, combatContact, directionToOpponent, equipmentStrikePath, fighterAttackRange, shieldCrossedTarget, shieldThrowPath, weaponEndpoint, visibleFighterBounds } from "../app/combat-contact.mjs";
+import { advanceCombatStride, advanceWalkPhase, attackFacesTarget, clampFighterStep, combatApproachGap, combatContact, directionToOpponent, equipmentStrikePath, fighterAttackRange, projectileTravelPx, shieldCrossedTarget, shieldThrowPath, weaponEndpoint, visibleFighterBounds } from "../app/combat-contact.mjs";
 
 const base = { inFront: true, distance: 12, range: 19, evading: false, crouching: false, normalPunch: true };
 test("only attacks in reach and facing the opponent connect", () => {
@@ -117,6 +117,14 @@ test("the bulldog and bottle stop at their reach and never travel behind the cas
   assert.equal(equipmentStrikePath(93, 7, "toward-left", bottleReach), 31);
   assert.equal(equipmentStrikePath(60, 40, "toward-right", bottleReach), 60);
   assert.equal(equipmentStrikePath(38, 56, "toward-right", bottleReach), 56);
+});
+
+test("aimed projectiles reach the opponent or their maximum range in either direction", () => {
+  assert.equal(projectileTravelPx(20, 22, 32, "toward-right", 58, 800), 80);
+  assert.equal(projectileTravelPx(80, 78, 68, "toward-left", 58, 800), -80);
+  assert.equal(projectileTravelPx(10, 12, 95, "toward-right", 58, 800), 448);
+  assert.equal(projectileTravelPx(90, 88, 5, "toward-left", 58, 800), -448);
+  assert.equal(projectileTravelPx(40, 42, 30, "toward-right", 58, 800), 0);
 });
 
 test("Bacora's W uses the same capped destination on either side", () => {

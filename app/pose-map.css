@@ -92,7 +92,7 @@
 #game .fighter.motion-rig.nova .fighter-art.nova::before,
 #game .fighter.motion-rig.nova .fighter-art.nova::after { content: none !important; }
 #game .fighter.motion-rig.nova .fighter-walk-layers { display: none !important; }
-#game .fighter.motion-rig.nova:is(.punch,.kick,.hit,.launched,.knockdown,.defeated) .fighter-pose .fighter-art.nova {
+#game .fighter.motion-rig.nova:is(.punch,.kick,.special,.hit,.launched,.knockdown,.defeated) .fighter-pose .fighter-art.nova {
   left: -35% !important;
   width: 170% !important;
 }
