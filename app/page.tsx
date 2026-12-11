@@ -1200,7 +1200,10 @@ function Home() {
     // CSS swaps whole images during an action. Prepare only the active pair so
     // the first punch or jump doesn't show an empty image while it downloads.
     const spookyFrames = ["perro-correr-01", "perro-correr-02", "perro-correr-03", "perro-correr-04", "perro-mordisco-03", "perro-mordisco-04", "perro-mordisco-05", "perro-mordisco-06", "perro-mordisco-07", "perro-mordisco-08", "perro-alerta", "perro-pata-arriba", "meada-1", "meada-2", "meada-3"].map(name => `/assets/new-fighters/xuso-v3/${name}.webp`);
-    const sources = [...new Set([...(selected === "xuso" || opponent === "xuso" ? spookyFrames : []), ...FIGHTER_FRAMES[selected], ...FIGHTER_FRAMES[opponent], ...cssFramesFor(selected), ...cssFramesFor(opponent), ...superFramesFor(selected), ...superFramesFor(opponent)])];
+    // Effects use <img> elements rather than CSS, so the stylesheet scan does
+    // not find them. Warm just the two fighters' special assets as well.
+    const specialFrames = [selected, opponent].flatMap(fighter => [MOVE_ASSETS[specialFor(fighter, 1)], MOVE_ASSETS[specialFor(fighter, 2)]]);
+    const sources = [...new Set([...specialFrames, ...(selected === "xuso" || opponent === "xuso" ? spookyFrames : []), ...FIGHTER_FRAMES[selected], ...FIGHTER_FRAMES[opponent], ...cssFramesFor(selected), ...cssFramesFor(opponent), ...superFramesFor(selected), ...superFramesFor(opponent)])];
     // iOS WebKit can terminate the page when many decoded images are retained.
     // Keep a small working set there and let the browser manage the rest.
     const appleMobile = isAppleMobile(navigator.userAgent, navigator.platform, navigator.maxTouchPoints);

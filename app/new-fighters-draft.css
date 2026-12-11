@@ -324,6 +324,14 @@
   to { opacity: 0; transform: translateY(25%); }
 }
 
+/* These effects communicate attacks and contact, even with reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .arena .equipment-fx .equipment-flight { animation-duration: var(--equipment-flight) !important; }
+  .arena .equipment-fx.returning .equipment-dog { animation-duration: 250ms !important; }
+  .arena .equipment-fx.returning .equipment-bottle { animation-duration: 180ms !important; }
+  .arena .equipment-fx .equipment-sweep { animation-duration: 260ms !important; }
+}
+
 /* Sprites completos orientados inicialmente a la derecha. */
 
 .portrait.papero { background: url("/assets/new-fighters/papero-draft/idle.png") center bottom / contain no-repeat !important; }

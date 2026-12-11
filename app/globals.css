@@ -10569,6 +10569,10 @@ html .lobby-v2168 .mode-start-actions .fight-button .mode-sub { font-size:clamp(
   animation-name:weapon-sweep;
 }
 .weapon-scepter .weapon-arc { border-color:#d9f38d; filter:drop-shadow(0 2px 3px #80bc4a); }
+@media (prefers-reduced-motion: reduce) {
+  /* The weapon is a gameplay cue: it must stay visible through the hit. */
+  .arena .weapon-effect :is(.weapon-tether, .weapon-head, .weapon-arc) { animation-duration:var(--weapon-time) !important; }
+}
 @keyframes anchor-contact {
   0%,14% { left:0; opacity:0; transform:rotate(-22deg); }
   16% { left:0; opacity:1; transform:rotate(-22deg); }
