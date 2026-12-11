@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "hardcore-fighters-";
-const CACHE_NAME = `${CACHE_PREFIX}ipad-v2-35-42`;
+const CACHE_NAME = `${CACHE_PREFIX}ipad-v2-35-43`;
 
 const OFFLINE_CORE = [
   "/",

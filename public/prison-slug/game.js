@@ -231,6 +231,8 @@ const characters = [
   { id: "estefy", name: "ESTEFY", title: "LA CAPITANA DEL MACHETE", ability: "MACHETAZO", color: "#ffd21f", image: "/assets/new-fighters/estefy/diseno.webp", specialText: "¡TORMENTA DE HOJAS!", specialColor: "#ffd21f", description: "Abre camino a machetazos y barre la ruta con una tormenta de hojas." },
   { id: "tonimassama", name: "TONI MASSAMA", title: "EL REY DE LA PEINETA", ability: "DISPARO DORADO", color: "#f0bd42", image: "/assets/new-fighters/tonimassama-frames/idle.webp", specialText: "¡PEINETAS VOLADORAS!", specialColor: "#f0bd42", description: "Combate con el arsenal de Hardcore Fighters." },
 ];
+// Keep Mad Dog's data intact while excluding him from all player selections.
+const playableCharacters = characters.filter((character) => character.id !== "mad-dog");
 
 const atlasHeroPoses = (asset) => ({ idle: asset, walkA: asset, walkB: asset, walkC: asset, walkD: asset, walkE: asset, crouch: asset, rise: asset, fire: asset, heavyFire: asset, kick: asset, hit: asset });
 const draftHeroPoses = (id) => {
@@ -399,7 +401,7 @@ const art = {
 
 const requestedFighter = new URLSearchParams(window.location.search).get("fighter");
 const requestedFighter2 = new URLSearchParams(window.location.search).get("fighter2");
-let selectedId = characters.some((hero) => hero.id === requestedFighter) ? requestedFighter : "xuso";
+let selectedId = playableCharacters.some((hero) => hero.id === requestedFighter) ? requestedFighter : "xuso";
 let state = null;
 let soundOn = false;
 let audioContext = null;
@@ -480,7 +482,7 @@ function makeProps() {
 
 function makeCards() {
   ui.cards.innerHTML = "";
-  characters.forEach((hero) => {
+  playableCharacters.forEach((hero) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = `character-card${hero.id === selectedId ? " selected" : ""}`;
@@ -843,7 +845,7 @@ function activateVan() {
   state.van.x = VAN_X;
   state.van.vx = 135;
   state.van.driverId = state.hero.id;
-  state.van.roofRiderId = characters.some((hero) => hero.id === requestedFighter2) && requestedFighter2 !== state.hero.id
+  state.van.roofRiderId = playableCharacters.some((hero) => hero.id === requestedFighter2) && requestedFighter2 !== state.hero.id
     ? requestedFighter2
     : (state.hero.id === "xuso" ? "bomba" : "xuso");
   state.van.charge = 0;
@@ -2266,4 +2268,4 @@ ui.back.addEventListener("click", exitToLobby);
 ui.mute.addEventListener("click", () => { soundOn = !soundOn; ui.mute.textContent = `SONIDO: ${soundOn ? "ON" : "OFF"}`; ui.mute.setAttribute("aria-pressed", String(soundOn)); if (soundOn) blip(440, .05); });
 
 makeCards();
-if (requestedFighter && characters.some((hero) => hero.id === requestedFighter)) beginMission();
+if (requestedFighter && playableCharacters.some((hero) => hero.id === requestedFighter)) beginMission();

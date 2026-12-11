@@ -175,7 +175,8 @@ const FIGHTERS: Record<FighterId, { name: string; title: string; specialOne: str
   estefy: { name: "ESTEFY", title: "LA CAPITANA DEL MACHETE", specialOne: "MACHETAZO", specialTwo: "TORMENTA DE HOJAS", color: "#ffd21f" },
 };
 
-const FIGHTER_ORDER: FighterId[] = ["maletilla", "vanessa", "josevictor", "cristian", "borja", "bacora", "bonviure", "elchica", "ogalla", "xuso", "bomba", "rafeta", "tonimassama", "nova", "estefy", "mad-dog", "angerfist", "dalmau", "papero", "aitana", "domi"];
+// Mad Dog is temporarily unavailable while his character is being revised.
+const FIGHTER_ORDER: FighterId[] = ["maletilla", "vanessa", "josevictor", "cristian", "borja", "bacora", "bonviure", "elchica", "ogalla", "xuso", "bomba", "rafeta", "tonimassama", "nova", "estefy", "angerfist", "dalmau", "papero", "aitana", "domi"];
 const MODE_ORDER = ["arcade", "fight", "coop", "orbs", "central", "slug", "tournament", "training", "ranking", "moves", "profile"] as const;
 type LobbyModeId = typeof MODE_ORDER[number];
 const SHORT_SPECIALS: Record<FighterId, [string, string]> = {
