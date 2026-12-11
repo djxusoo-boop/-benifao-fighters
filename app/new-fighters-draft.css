@@ -352,6 +352,12 @@
 #game.arena .fighter.motion-rig.papero.special.saltCloud:is(.pose-phase-2,.pose-phase-3) .fighter-pose .fighter-art.papero { background-image:url("/assets/new-fighters/papero-draft/special-2.png") !important; }
 
 .portrait.aitana { background: url("/assets/new-fighters/aitana-draft/idle.png") center bottom / contain no-repeat !important; }
+.select-screen.lobby-v2168 .character-card .portrait.aitana:not([data-custom-portrait="true"]) {
+  background: url("/assets/new-fighters/aitana-selector-front-v23542.png") center 4px / auto 185% no-repeat !important;
+}
+.select-screen.lobby-v2168 .character-card.aitana::after {
+  background: linear-gradient(180deg, transparent 65%, #02070d22 74%, #02070dea 95%, #02070d 100%) !important;
+}
 #game.arena .fighter.motion-rig.aitana .fighter-pose .fighter-art.aitana { background: url("/assets/new-fighters/aitana-draft/idle.png") center bottom / contain no-repeat !important; animation: none !important; }
 #game.arena .fighter.motion-rig.aitana.face-left .fighter-pose .fighter-art.aitana { transform: scale(-1.45, 1.45) !important; transform-origin: center bottom; }
 #game.arena .fighter.motion-rig.aitana.face-right .fighter-pose .fighter-art.aitana { transform: scale(1.45) !important; transform-origin: center bottom; }
