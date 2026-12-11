@@ -114,7 +114,7 @@
 
 /* aitana: artwork scoped to cooperative mode. */
 #game .coop-mode .coop-player.aitana .coop-player-art { background: url("/assets/new-fighters/aitana-draft/idle.png") center bottom / contain no-repeat !important; animation: none !important; }
-#game .coop-mode .coop-player.aitana.fire .coop-player-art { background: url("/assets/new-fighters/aitana-draft/special-1.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .coop-mode .coop-player.aitana.fire .coop-player-art { background: url("/assets/new-fighters/aitana-special-1-clean-v23545.png") center bottom / contain no-repeat !important; animation: none !important; }
 #game .coop-mode .coop-player.aitana.special .coop-player-art { background: url("/assets/new-fighters/aitana-draft/special-2.png") center bottom / contain no-repeat !important; animation: none !important; }
 #game .coop-mode .coop-player.aitana.jump .coop-player-art { background: url("/assets/new-fighters/aitana-draft/jump.png") center bottom / contain no-repeat !important; animation: none !important; }
 #game .coop-mode .coop-player.aitana.dodge .coop-player-art { background: url("/assets/new-fighters/aitana-draft/crouch.png") center bottom / contain no-repeat !important; animation: none !important; }

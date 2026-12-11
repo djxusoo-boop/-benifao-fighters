@@ -236,7 +236,7 @@ const playableCharacters = characters.filter((character) => character.id !== "ma
 
 const atlasHeroPoses = (asset) => ({ idle: asset, walkA: asset, walkB: asset, walkC: asset, walkD: asset, walkE: asset, crouch: asset, rise: asset, fire: asset, heavyFire: asset, kick: asset, hit: asset });
 const draftHeroPoses = (id) => {
-  const frame = (name) => `/assets/new-fighters/${id}-draft/${name}.png`;
+  const frame = (name) => id === "aitana" && name === "special-1" ? "/assets/new-fighters/aitana-special-1-clean-v23545.png" : `/assets/new-fighters/${id}-draft/${name}.png`;
   return { idle: frame("idle"), walkA: frame("walk-1"), walkB: frame("walk-2"), walkC: frame("walk-3"), walkD: frame("walk-4"), walkE: frame("walk-2"), crouch: frame("crouch"), rise: frame("jump"), fire: frame("special-1"), heavyFire: frame("special-2"), kick: frame("kick"), hit: frame("hit") };
 };
 

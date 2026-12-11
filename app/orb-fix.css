@@ -33,7 +33,7 @@
 
 /* aitana: artwork scoped to Rompeobjetos. */
 #game .orb-mode .orb-hero.aitana .fighter-art.aitana { background: url("/assets/new-fighters/aitana-draft/idle.png") center bottom / contain no-repeat !important; animation: none !important; }
-#game .orb-mode .orb-hero.aitana.orb-firing .fighter-art.aitana { background: url("/assets/new-fighters/aitana-draft/special-1.png") center bottom / contain no-repeat !important; animation: none !important; }
+#game .orb-mode .orb-hero.aitana.orb-firing .fighter-art.aitana { background: url("/assets/new-fighters/aitana-special-1-clean-v23545.png") center bottom / contain no-repeat !important; animation: none !important; }
 #game .orb-mode .orb-hero.aitana.orb-defeated .fighter-art.aitana { background: url("/assets/new-fighters/aitana-draft/down.png") center bottom / contain no-repeat !important; animation: none !important; }
 #game .orb-mode .orb-hero.aitana.orb-victory-dance .fighter-art.aitana { background: url("/assets/new-fighters/aitana-draft/getup.png") center bottom / contain no-repeat !important; animation: none !important; }
 #game .orb-mode .orb-hero.aitana.orb-moving:not(.orb-firing) .fighter-art.aitana { animation: coop-walk-aitana 560ms steps(1,end) infinite !important; }

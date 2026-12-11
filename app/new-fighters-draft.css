@@ -387,7 +387,7 @@
 #game.arena .fighter.motion-rig.aitana.getup .fighter-pose .fighter-art.aitana { background-image:url("/assets/new-fighters/aitana-draft/getup.png") !important; }
 #game.arena .fighter.motion-rig.aitana.punch:is(.pose-phase-2,.pose-phase-3) .fighter-pose .fighter-art.aitana { background-image:url("/assets/new-fighters/aitana-draft/punch.png") !important; }
 #game.arena .fighter.motion-rig.aitana.kick:is(.pose-phase-2,.pose-phase-3) .fighter-pose .fighter-art.aitana { background-image:url("/assets/new-fighters/aitana-draft/kick.png") !important; }
-#game.arena .fighter.motion-rig.aitana.special.ropeCrack:is(.pose-phase-2,.pose-phase-3) .fighter-pose .fighter-art.aitana { background-image:url("/assets/new-fighters/aitana-draft/special-1.png") !important; }
+#game.arena .fighter.motion-rig.aitana.special.ropeCrack:is(.pose-phase-2,.pose-phase-3) .fighter-pose .fighter-art.aitana { background-image:url("/assets/new-fighters/aitana-special-1-clean-v23545.png") !important; }
 #game.arena .fighter.motion-rig.aitana.special.ropeSweep:is(.pose-phase-2,.pose-phase-3) .fighter-pose .fighter-art.aitana { background-image:url("/assets/new-fighters/aitana-draft/special-2.png") !important; }
 
 .portrait.domi { background: url("/assets/new-fighters/domi-draft/idle.png") center bottom / contain no-repeat !important; }

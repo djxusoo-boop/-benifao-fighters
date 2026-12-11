@@ -313,7 +313,7 @@ const MOVE_LABELS: Record<SpecialMove, string> = {
 
 const MOVE_ASSETS: Record<SpecialMove, string> = {
   sackStrike: "/assets/new-fighters/papero-draft/special-1.png", saltCloud: "/assets/new-fighters/papero-draft/special-2.png",
-  ropeCrack: "/assets/new-fighters/aitana-draft/special-1.png", ropeSweep: "/assets/new-fighters/aitana-draft/special-2.png",
+  ropeCrack: "/assets/new-fighters/aitana-special-1-clean-v23545.png", ropeSweep: "/assets/new-fighters/aitana-draft/special-2.png",
   katanaCut: "/assets/new-fighters/domi-draft/special-1.png", katanaSpin: "/assets/new-fighters/domi-draft/special-2.png",
   scytheCut: "/assets/new-fighters/angerfist-guadana.webp", scytheSweep: "/assets/new-fighters/angerfist-guadana.webp",
   bulldogCharge: "/assets/new-fighters/mad-dog-bulldog.webp", bulldogBite: "/assets/new-fighters/mad-dog-bulldog.webp",

@@ -501,7 +501,7 @@ const atlasHeroPoses = (asset: string): Record<HeroPose, string> => ({
 });
 
 const draftHeroPoses = (id: "papero" | "aitana" | "domi"): Record<HeroPose, string> => {
-  const frame = (name: string) => `/assets/new-fighters/${id}-draft/${name}.png`;
+  const frame = (name: string) => id === "aitana" && name === "special-1" ? "/assets/new-fighters/aitana-special-1-clean-v23545.png" : `/assets/new-fighters/${id}-draft/${name}.png`;
   return { idle: frame("idle"), walkA: frame("walk-1"), walkB: frame("walk-2"), walkC: frame("walk-3"), walkD: frame("walk-4"), walkE: frame("walk-2"), crouch: frame("crouch"), rise: frame("jump"), fire: frame("special-1"), heavyFire: frame("special-2"), kick: frame("kick"), hit: frame("hit") };
 };
 
